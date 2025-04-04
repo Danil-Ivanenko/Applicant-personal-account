@@ -47,10 +47,9 @@ namespace University.Services.ServisesImplementations
 
         public async Task HandleTokens(Guid userId, Guid tokenId)
         {
-            //await _context.RefreshTokens
-            //    .Include(r => r.User)
-            //    .Where(r => r.User.Id == userId && r.Id != tokenId)
-            //    .ExecuteDeleteAsync();
+            await _context.RefreshTokens
+                .Where(r => r.UserID == userId && r.Id != tokenId)
+                .ExecuteDeleteAsync();
         }
     }
 }
