@@ -1,4 +1,6 @@
-﻿namespace University.Exceptions
+﻿using Microsoft.AspNetCore.Http;
+
+namespace University.Exceptions
 {
     public class NotFoundException : CustomException
     {
