@@ -1,4 +1,5 @@
-﻿using University.DTO;
+﻿using System.Security.Claims;
+using University.DTO;
 
 namespace University.Services
 {
@@ -6,5 +7,6 @@ namespace University.Services
     {
         public Task<TokenResponseDTO> LoginUser(UserLoginDTO user);
         public Task<TokenResponseDTO> RegisterEntrant(EntrantRegisterDTO user);
+        public Task Logout(string? token, ClaimsPrincipal user);
     }
 }

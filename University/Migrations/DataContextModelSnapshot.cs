@@ -33,6 +33,16 @@ namespace University.Migrations
                     b.ToTable("Admins", (string)null);
                 });
 
+            modelBuilder.Entity("University.Data.BlacklistTokenDB", b =>
+                {
+                    b.Property<string>("Token")
+                        .HasColumnType("text");
+
+                    b.HasKey("Token");
+
+                    b.ToTable("blacklistTokens", (string)null);
+                });
+
             modelBuilder.Entity("University.Data.EntrantDB", b =>
                 {
                     b.Property<Guid>("Id")

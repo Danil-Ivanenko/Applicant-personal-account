@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using University.Constants;
 using University.Data;
 using University.DTO;
@@ -118,6 +119,27 @@ namespace University.Services.ServisesImplementations
                 AccessToken = token,
                 RefreshToken = refreshToken.Token,
             };
+        }
+
+        public async Task Logout(string? token, ClaimsPrincipal user)
+        {
+            if (token == null || await _context.BlacklistTokens.FindAsync(token) != null)
+                throw new UnauthorizedAccessException();
+
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (userId == null)
+                throw new UnauthorizedAccessException();
+
+            var blacklistToken = new BlacklistTokenDB
+            {
+                Token = token
+            };
+
+            await _tokenService.HandleTokens(new Guid(userId), Guid.Empty);
+
+            _context.BlacklistTokens.Add(blacklistToken);
+            await _context.SaveChangesAsync();
         }
 
 
