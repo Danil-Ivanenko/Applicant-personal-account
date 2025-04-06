@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using MyLib.DTO;
+using System.Security.Claims;
 using University.DTO;
 
 namespace University.Services
@@ -8,5 +9,10 @@ namespace University.Services
         public Task<TokenResponseDTO> LoginUser(UserLoginDTO user);
         public Task<TokenResponseDTO> RegisterEntrant(EntrantRegisterDTO user);
         public Task Logout(string? token, ClaimsPrincipal user);
+        public Task<EntrantProfileDTO> EditEntrantProfile(ClaimsPrincipal user, EntrantProfileChangeDTO changes);
+        public Task<EntrantProfileDTO> GetMyEntntProfile(ClaimsPrincipal user);
+        public Task<ManagerProfileDTO> GetMyManagerProfile(ClaimsPrincipal user);
+        public Task<ManagerProfileDTO> ChangeMyManagerProfile(ClaimsPrincipal user, ManagerProfileChangeDTO changes);
+        public Task<EntrantProfileDTO> ManagerChangeEnrantProfile(Guid userId, EntrantProfileChangeByManagerDTO changes);
     }
 }

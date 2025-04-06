@@ -19,5 +19,6 @@
         public const string YOU_CAN_PROLONG_ONLY_EDUCATIONAL_ACTIVITY = "You can prolong only educational activity";
         public const string YOU_CAN_PROLONG_ONLY_ACCEPTED_REQUEST = "You can prolong only accepted request";
         public const string YOU_CANT_SHORT_REQUEST = "You cant short request";
+        public const string KEY_NOT_FOUND = "Id not found!";
     }
 }

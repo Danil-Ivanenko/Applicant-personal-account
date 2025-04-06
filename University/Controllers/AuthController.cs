@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MyLib.DTO;
+using System.Threading.Channels;
 using University.DTO;
 using University.Services;
 
@@ -37,5 +39,45 @@ namespace University.Controllers
 
             return Ok();
         }
+        [HttpPut("entrant-change-profile")]
+        [Authorize(Roles = "Entrant")]
+        //[CheckTokenLife]
+        public async Task<IActionResult> entrantChangeProfile(EntrantProfileChangeDTO changes)
+        {
+            return Ok(await _userService.EditEntrantProfile(User, changes));
+        }
+
+        [HttpGet("my-entrant-profile")]
+        [Authorize(Roles = "Entrant")]
+        //[CheckTokenLife]
+        public async Task<IActionResult> GetMyEntntProfile(EntrantProfileChangeDTO changes)
+        {
+            return Ok(await _userService.EditEntrantProfile(User, changes));
+        }
+
+        [HttpGet("my-manager-profile")]
+        [Authorize(Roles = "Manager,MainManager,Admin")]
+        //[CheckTokenLife]
+        public async Task<IActionResult> GetMyManagerProfile(EntrantProfileChangeDTO changes)
+        {
+            return Ok(await _userService.EditEntrantProfile(User, changes));
+        }
+
+        [HttpPut("manager-change-profile")]
+        [Authorize(Roles = "Manager,MainManager,Admin")]
+        //[CheckTokenLife]
+        public async Task<IActionResult> ChangeMyManagerProfile(ManagerProfileChangeDTO changes)
+        {
+            return Ok(await _userService.ChangeMyManagerProfile(User, changes));
+        }
+
+        [HttpGet("manager-change-entrant-profile")]
+        [Authorize(Roles = "Manager,MainManager,Admin")]
+        //[CheckTokenLife]
+        public async Task<IActionResult> ManagerChangeEnrantProfile([FromQuery] Guid entrantId, EntrantProfileChangeByManagerDTO changes)
+        {
+            return Ok(await _userService.ManagerChangeEnrantProfile(entrantId, changes));
+        }
+
     }
 }
