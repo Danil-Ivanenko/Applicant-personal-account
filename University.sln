@@ -3,9 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.13.35818.85
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "University", "University\University.csproj", "{476253A9-2A70-4D00-852A-A22DEA06348C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auth", "University\Auth.csproj", "{476253A9-2A70-4D00-852A-A22DEA06348C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyLib", "MyLib\MyLib.csproj", "{3D78AADD-F535-4FB1-A74B-6F6A8DAB306F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Documents", "Documents\Documents.csproj", "{94780BA1-BA24-4F9A-AEFC-AF9C9269D126}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +23,10 @@ Global
 		{3D78AADD-F535-4FB1-A74B-6F6A8DAB306F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3D78AADD-F535-4FB1-A74B-6F6A8DAB306F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3D78AADD-F535-4FB1-A74B-6F6A8DAB306F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{94780BA1-BA24-4F9A-AEFC-AF9C9269D126}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{94780BA1-BA24-4F9A-AEFC-AF9C9269D126}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{94780BA1-BA24-4F9A-AEFC-AF9C9269D126}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{94780BA1-BA24-4F9A-AEFC-AF9C9269D126}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

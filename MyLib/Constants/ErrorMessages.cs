@@ -20,5 +20,7 @@
         public const string YOU_CAN_PROLONG_ONLY_ACCEPTED_REQUEST = "You can prolong only accepted request";
         public const string YOU_CANT_SHORT_REQUEST = "You cant short request";
         public const string KEY_NOT_FOUND = "Id not found!";
+        public const string PASSPORT_ALREADY_EXIST = "Passport already exist";
+        public const string PASSPORT_DOES_NOT_EXIST = "Passport does not exist";
     }
 }

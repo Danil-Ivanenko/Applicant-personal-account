@@ -71,12 +71,12 @@ namespace University.Controllers
             return Ok(await _userService.ChangeMyManagerProfile(User, changes));
         }
 
-        [HttpGet("manager-change-entrant-profile")]
+        [HttpGet("manager-change-entrant-profile/{id}")]
         [Authorize(Roles = "Manager,MainManager,Admin")]
         //[CheckTokenLife]
-        public async Task<IActionResult> ManagerChangeEnrantProfile([FromQuery] Guid entrantId, EntrantProfileChangeByManagerDTO changes)
+        public async Task<IActionResult> ManagerChangeEnrantProfile([FromRoute] Guid id, EntrantProfileChangeByManagerDTO changes)
         {
-            return Ok(await _userService.ManagerChangeEnrantProfile(entrantId, changes));
+            return Ok(await _userService.ManagerChangeEnrantProfile(id, changes));
         }
 
     }
