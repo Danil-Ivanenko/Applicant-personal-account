@@ -9,6 +9,7 @@ namespace MyLib.Data
     public class EducationDocumentDB
     {
         public Guid UserId { get; set; }
-        public EducationDocumentTypeModel EducationDocument { get; set; }
+        public EducationDocumentTypeModel EducationDocumentType{ get; set; }
+        //public Guid? FileId { get; set; }
     }
-}
+} 

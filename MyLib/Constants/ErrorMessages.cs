@@ -22,5 +22,7 @@
         public const string KEY_NOT_FOUND = "Id not found!";
         public const string PASSPORT_ALREADY_EXIST = "Passport already exist";
         public const string PASSPORT_DOES_NOT_EXIST = "Passport does not exist";
+        public const string EDUCATION_DOCUMENT_ALREADY_EXIST = "Education document already exist";
+        public const string EDUCATION_DOCUMENT_DOES_NOT_EXIST = "Education document does not exist";
     }
 }

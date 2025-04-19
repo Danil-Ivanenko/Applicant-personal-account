@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Documents.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20250418165609_Firstsdd")]
-    partial class Firstsdd
+    [Migration("20250419142744_TestFiles4")]
+    partial class TestFiles4
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -31,12 +31,12 @@ namespace Documents.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("EducationDocumentId")
+                    b.Property<Guid>("EducationDocumentTypeId")
                         .HasColumnType("uuid");
 
                     b.HasKey("UserId");
 
-                    b.HasIndex("EducationDocumentId");
+                    b.HasIndex("EducationDocumentTypeId");
 
                     b.ToTable("EducationDocuments", (string)null);
                 });
@@ -84,6 +84,25 @@ namespace Documents.Migrations
                     b.ToTable("EducationLevelModels", (string)null);
                 });
 
+            modelBuilder.Entity("MyLib.Data.FileDB", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Files", (string)null);
+                });
+
             modelBuilder.Entity("MyLib.Data.PassportDB", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -113,13 +132,13 @@ namespace Documents.Migrations
 
             modelBuilder.Entity("MyLib.Data.EducationDocumentDB", b =>
                 {
-                    b.HasOne("MyLib.Data.EducationDocumentTypeModel", "EducationDocument")
+                    b.HasOne("MyLib.Data.EducationDocumentTypeModel", "EducationDocumentType")
                         .WithMany()
-                        .HasForeignKey("EducationDocumentId")
+                        .HasForeignKey("EducationDocumentTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("EducationDocument");
+                    b.Navigation("EducationDocumentType");
                 });
 
             modelBuilder.Entity("MyLib.Data.EducationDocumentTypeModel", b =>

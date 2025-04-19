@@ -6,11 +6,24 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Documents.Migrations
 {
     /// <inheritdoc />
-    public partial class Firstsdd : Migration
+    public partial class TestFiles4 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "Files",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    Path = table.Column<string>(type: "text", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Files", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "passports",
                 columns: table => new
@@ -32,7 +45,7 @@ namespace Documents.Migrations
                 columns: table => new
                 {
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    EducationDocumentId = table.Column<Guid>(type: "uuid", nullable: false)
+                    EducationDocumentTypeId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -72,9 +85,9 @@ namespace Documents.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_EducationDocuments_EducationDocumentId",
+                name: "IX_EducationDocuments_EducationDocumentTypeId",
                 table: "EducationDocuments",
-                column: "EducationDocumentId");
+                column: "EducationDocumentTypeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_EducationDocumentTypeModels_EducationLevelId",
@@ -89,7 +102,7 @@ namespace Documents.Migrations
             migrationBuilder.AddForeignKey(
                 name: "FK_EducationDocuments_EducationDocumentTypeModels_EducationDoc~",
                 table: "EducationDocuments",
-                column: "EducationDocumentId",
+                column: "EducationDocumentTypeId",
                 principalTable: "EducationDocumentTypeModels",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
@@ -112,6 +125,9 @@ namespace Documents.Migrations
 
             migrationBuilder.DropTable(
                 name: "EducationDocuments");
+
+            migrationBuilder.DropTable(
+                name: "Files");
 
             migrationBuilder.DropTable(
                 name: "passports");

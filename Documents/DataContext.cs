@@ -10,6 +10,7 @@ namespace Documents
         public DbSet<EducationDocumentDB> EducationDocuments { get; set; }
         public DbSet<EducationDocumentTypeModel> EducationDocumentTypeModels { get; set; }
         public DbSet<EducationLevelModel> EducationLevelModels { get; set; }
+        public DbSet<FileDB> Files { get; set; }
         public DataContext(DbContextOptions options) : base(options) { }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -26,7 +27,9 @@ namespace Documents
 
             modelBuilder.Entity<EducationDocumentDB>().HasKey(e => e.UserId);
             modelBuilder.Entity<EducationDocumentDB>().ToTable("EducationDocuments");
-
+            
+            modelBuilder.Entity<FileDB>().HasKey(e => e.Id);
+            modelBuilder.Entity<FileDB>().ToTable("Files");
 
             base.OnModelCreating(modelBuilder);
 
