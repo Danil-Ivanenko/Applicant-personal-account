@@ -31,14 +31,14 @@ namespace University.Controllers
             return Ok(await _userService.RegisterEntrant(user));
         }
         
-        [HttpPost("logout")]
-        [Authorize]
-        public async Task<IActionResult> Logout()
-        {
-            await _userService.Logout(HttpContext.GetTokenAsync("access_token").Result, User);
+        //[HttpPost("logout")]
+        //[Authorize]
+        //public async Task<IActionResult> Logout()
+        //{
+        //    await _userService.Logout(HttpContext.GetTokenAsync("access_token").Result, User);
 
-            return Ok();
-        }
+        //    return Ok();
+        //}
         [HttpPut("entrant-change-profile")]
         [Authorize(Roles = "Entrant")]
         //[CheckTokenLife]
@@ -50,17 +50,17 @@ namespace University.Controllers
         [HttpGet("my-entrant-profile")]
         [Authorize(Roles = "Entrant")]
         //[CheckTokenLife]
-        public async Task<IActionResult> GetMyEntntProfile(EntrantProfileChangeDTO changes)
+        public async Task<IActionResult> GetMyEntntProfile()
         {
-            return Ok(await _userService.EditEntrantProfile(User, changes));
+            return Ok(await _userService.GetMyEntntProfile(User));
         }
 
         [HttpGet("my-manager-profile")]
         [Authorize(Roles = "Manager,MainManager,Admin")]
         //[CheckTokenLife]
-        public async Task<IActionResult> GetMyManagerProfile(EntrantProfileChangeDTO changes)
+        public async Task<IActionResult> GetMyManagerProfile()
         {
-            return Ok(await _userService.EditEntrantProfile(User, changes));
+            return Ok(await _userService.GetMyManagerProfile(User));
         }
 
         [HttpPut("manager-change-profile")]

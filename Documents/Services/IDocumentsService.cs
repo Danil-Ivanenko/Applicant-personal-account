@@ -14,9 +14,9 @@ namespace Documents.Services
         public Task<EducationDocumentDB> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user);
         public Task<EducationDocumentDB> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user);
         public Task<EducationDocumentDB> EntrantGetHisEducationDoc(ClaimsPrincipal user);
-        public Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId);
-        public Task<EducationDocumentDB> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId);
-        public Task AddFile(IFormFile uploadedFile);
+        //public Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId);
+        //public Task<EducationDocumentDB> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId);
+        public Task<Guid> AddFile(IFormFile uploadedFile);
         public Task<(byte[]? Content, string ContentType, string FileName)> Ge1tFile(Guid fileId);
     }
 }

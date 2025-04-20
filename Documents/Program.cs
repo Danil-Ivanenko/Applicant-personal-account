@@ -61,7 +61,7 @@ var connection = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<DataContext>(options => options.UseNpgsql(connection));
 builder.Services.AddTransient<IDocumentsService, DocumentsServiceImpl>();
-
+builder.Services.AddTransient<IUsefulService, UsefulServiceImpl>();
 
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

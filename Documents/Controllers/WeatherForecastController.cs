@@ -22,8 +22,8 @@ public class WeatherForecastController : ControllerBase
     [HttpPost("FIle")]
     public async Task<IActionResult> CreatFile(IFormFile uploadedFile)
     {
-        await _documentsService.AddFile(uploadedFile);
-        return Ok();
+
+        return Ok(await _documentsService.AddFile(uploadedFile));
     }
 
     [HttpGet("FIle1")]

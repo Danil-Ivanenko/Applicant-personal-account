@@ -10,6 +10,6 @@ namespace MyLib.Data
     {
         public Guid UserId { get; set; }
         public EducationDocumentTypeModel EducationDocumentType{ get; set; }
-        //public Guid? FileId { get; set; }
+        public Guid? FileId { get; set; }
     }
 } 

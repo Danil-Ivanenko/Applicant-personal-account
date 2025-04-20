@@ -31,6 +31,9 @@ namespace Documents.Migrations
                     b.Property<Guid>("EducationDocumentTypeId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("FileId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("UserId");
 
                     b.HasIndex("EducationDocumentTypeId");

@@ -24,5 +24,8 @@
         public const string PASSPORT_DOES_NOT_EXIST = "Passport does not exist";
         public const string EDUCATION_DOCUMENT_ALREADY_EXIST = "Education document already exist";
         public const string EDUCATION_DOCUMENT_DOES_NOT_EXIST = "Education document does not exist";
+        public const string INVALID_FILE_TYPE = "Invalid file type";
+        public const string INVALID_FILE_PATH = "Invalid file path";
+        public const string FILE_ALREADY_EXIST = "File already exist";
     }
 }
