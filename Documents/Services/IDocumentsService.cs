@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MyLib.Data;
 using MyLib.DTO;
+using MyLib.enums;
 using System.Security.Claims;
 using University.DTO;
 
@@ -14,9 +15,13 @@ namespace Documents.Services
         public Task<EducationDocumentDB> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user);
         public Task<EducationDocumentDB> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user);
         public Task<EducationDocumentDB> EntrantGetHisEducationDoc(ClaimsPrincipal user);
-        //public Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId);
-        //public Task<EducationDocumentDB> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId);
-        public Task<Guid> AddFile(IFormFile uploadedFile);
-        public Task<(byte[]? Content, string ContentType, string FileName)> Ge1tFile(Guid fileId);
+        public  Task<EducationDocumentDB> ManagerGetEducationDocument(Guid userId);
+        public Task<PassportDB> ManagerGetPassport(Guid userId);
+        public Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId);
+        public Task<EducationDocumentDB> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId);
+        public Task<Guid> EntrantAddFile(IFormFile uploadedFile, ScanType scanType, ClaimsPrincipal user);
+        public  Task EntrantDeleteFile(ScanType scanType, ClaimsPrincipal user);
+        public  Task<(byte[]? Content, string ContentType, string FileName)> EntrantGetFile(ScanType scanType, ClaimsPrincipal user);
+        public Task<(byte[]? Content, string ContentType, string FileName)> GetFile(Guid fileId);
     }
 }

@@ -50,6 +50,7 @@ namespace Documents.Services.ServisesImplementations
             }
             throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.PASSPORT_DOES_NOT_EXIST);
         }
+
         public async Task<EducationDocumentDB> GetEducationDocByUserId(Guid userId)
         {
             var educationDoc = await _context.EducationDocuments.FirstOrDefaultAsync(d => d.UserId == userId);
