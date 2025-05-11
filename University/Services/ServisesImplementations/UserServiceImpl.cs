@@ -7,6 +7,12 @@ using University.Exceptions;
 
 using MyLib.DTO;
 using MyLib.Extensions;
+using MyLib.UniversalUsefulService;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using System.Net.Http.Headers;
+using MyLib.Data;
+using static System.Net.WebRequestMethods;
 
 namespace University.Services.ServisesImplementations
 {
@@ -16,11 +22,14 @@ namespace University.Services.ServisesImplementations
         private readonly DataContext _context;
         private readonly IHasherService _hasherService;
         private readonly ITokenService _tokenService;
-        public UserServiceImpl(DataContext context, IHasherService hasherService, ITokenService tokenService)
+        private readonly HttpClient _httpClient;
+
+        public UserServiceImpl(DataContext context, IHasherService hasherService, ITokenService tokenService, HttpClient httpClient)
         {
             _context = context;
             _hasherService = hasherService;
             _tokenService = tokenService;
+            _httpClient = httpClient;
         }
 
         public async Task<TokenResponseDTO> LoginUser(UserLoginDTO user)
@@ -129,10 +138,7 @@ namespace University.Services.ServisesImplementations
             if (token == null || await _context.BlacklistTokens.FindAsync(token) != null)
                 throw new UnauthorizedAccessException();
 
-            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (userId == null)
-                throw new UnauthorizedAccessException();
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
 
             var blacklistToken = new BlacklistTokenDB
             {
@@ -146,11 +152,8 @@ namespace University.Services.ServisesImplementations
         }
         public async Task<EntrantProfileDTO> EditEntrantProfile(ClaimsPrincipal user, EntrantProfileChangeDTO changes)
         {
-            var entrantId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var entrantId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
 
-            if (entrantId == null)
-                throw new UnauthorizedAccessException();
-            
             var foundEntrant = await _context.Entrants.FirstOrDefaultAsync(e => e.Id == new Guid(entrantId));
             if (changes.Name != null) { foundEntrant.Name = changes.Name; }
             if (changes.Email != null) { await CheckEmailIfUsed(changes.Email); foundEntrant.Email = changes.Email; }
@@ -163,14 +166,49 @@ namespace University.Services.ServisesImplementations
             return (foundEntrant.ToEntrantProfileDTO(null,null)); // добавить доки 
         }
 
-        public async Task<EntrantProfileDTO> GetMyEntntProfile(ClaimsPrincipal user)
+        public async Task<EntrantProfileDTO> GetMyEntntProfile(ClaimsPrincipal user, string? token)
         {
-            var entrantId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (entrantId == null)
-                throw new UnauthorizedAccessException();
+            var entrantId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var foundEntrant = await _context.Entrants.FirstOrDefaultAsync(e => e.Id == new Guid(entrantId));
-            return (foundEntrant.ToEntrantProfileDTO(null, null)); // добавить доки 
+
+ 
+
+            return (foundEntrant.ToEntrantProfileDTO(await getEdDocId( token), await getPassportId(null,token))); // добавить доки 
         }
+
+        public async Task<EntrantProfileDTO> ManagerGetEnrantProfile(Guid userId, string? token)
+        {
+            var foundEntrant = await _context.Entrants.FirstOrDefaultAsync(e => e.Id == userId);
+            
+            return (foundEntrant.ToEntrantProfileDTO(null, await getPassportId(userId, token)));
+        }
+
+
+
+
+        public async Task<string> getToken(ClaimsPrincipal user, string? token)
+        {
+            
+            var entrantId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var foundEntrant = await _context.Entrants.FirstOrDefaultAsync(e => e.Id == new Guid(entrantId));
+
+            Guid? passportId = null;
+            using (var request = new HttpRequestMessage(HttpMethod.Get, "https://localhost:7039/Documents/test"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                Guid? data = JsonSerializer.Deserialize<Guid>(responseBody);
+                passportId = data;
+
+            }
+
+            return (passportId.ToString());
+        }
+
         public async Task<ManagerProfileDTO> GetMyManagerProfile(ClaimsPrincipal user)
         {
             var managerId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -183,9 +221,7 @@ namespace University.Services.ServisesImplementations
 
         public async Task<ManagerProfileDTO> ChangeMyManagerProfile(ClaimsPrincipal user, ManagerProfileChangeDTO changes)
         {
-            var managerId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (managerId == null)
-                throw new UnauthorizedAccessException();
+            var managerId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var foundManager = await _context.Managers.FirstOrDefaultAsync(e => e.Id == new Guid(managerId));
             if (changes.Email != null) { await CheckEmailIfUsed(changes.Email);  foundManager.Email = changes.Email; }
             if (changes.Name != null) { foundManager.Name = changes.Name; }
@@ -223,5 +259,54 @@ namespace University.Services.ServisesImplementations
             if (foundEntrantByEmail != null || foundMangerByEmail != null)
                 throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.EMAIL_IS_ALREADY_USED);
         }
+
+        private async Task<Guid?>getPassportId(Guid? userId, string? token)
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Get, 
+                userId == null ? "https://localhost:7039/Documents/entrant-get-passport"
+                : $"https://localhost:7039/Documents/manager-get-education-doc/{userId}"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                PassportDB? data = JsonSerializer.Deserialize<PassportDB>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (data == null || data.UserId == Guid.Empty)
+                {
+                    return null; // Возвращаем null, если data null или UserId пустой
+                }
+                return data.UserId;
+            }
+        }
+
+
+        private async Task<Guid?> getEdDocId(string? token)
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Get, "https://localhost:7039/Documents/entrant-get-education-doc"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                EducationDocumentDB? data = JsonSerializer.Deserialize<EducationDocumentDB>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (data == null || data.UserId == Guid.Empty)
+                {
+                    return null; 
+                }
+                return data.UserId;
+            }
+        }
+
+
     }
 }

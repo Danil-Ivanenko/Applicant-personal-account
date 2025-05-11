@@ -52,7 +52,9 @@ namespace University.Controllers
         //[CheckTokenLife]
         public async Task<IActionResult> GetMyEntntProfile()
         {
-            return Ok(await _userService.GetMyEntntProfile(User));
+            var authHeader = HttpContext.Request.Headers["Authorization"];
+            var token = authHeader[0].Substring("Bearer ".Length);
+            return Ok(await _userService.GetMyEntntProfile(User, token));
         }
 
         [HttpGet("my-manager-profile")]
@@ -71,12 +73,22 @@ namespace University.Controllers
             return Ok(await _userService.ChangeMyManagerProfile(User, changes));
         }
 
-        [HttpGet("manager-change-entrant-profile/{id}")]
+        [HttpPut("manager-change-entrant-profile/{id}")]
         [Authorize(Roles = "Manager,MainManager,Admin")]
         //[CheckTokenLife]
         public async Task<IActionResult> ManagerChangeEnrantProfile([FromRoute] Guid id, EntrantProfileChangeByManagerDTO changes)
         {
             return Ok(await _userService.ManagerChangeEnrantProfile(id, changes));
+        }
+
+        [HttpGet("1234")]
+        [Authorize(Roles = "Entrant")]
+        //[CheckTokenLife]
+        public async Task<IActionResult> ManagerChangeEnrantProfile1234()
+        {
+            var authHeader = HttpContext.Request.Headers["Authorization"];
+            var token = authHeader[0].Substring("Bearer ".Length);
+            return Ok(await _userService.getToken(User, token));
         }
 
     }

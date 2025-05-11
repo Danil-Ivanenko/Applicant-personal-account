@@ -15,13 +15,7 @@ namespace Documents.Services.ServisesImplementations
             _context = context;
 
         }
-        public string GetUserIdFromClaimsPrincipal(ClaimsPrincipal user)
-        {
-            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (userId == null)
-                throw new UnauthorizedAccessException();
-            return userId;
-        }
+
         public async Task<bool> CheckPassportIfExisted(Guid userId)
         {
             var foundPassport = await _context.Passports.FirstOrDefaultAsync(e => e.UserId == userId);

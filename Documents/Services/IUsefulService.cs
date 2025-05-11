@@ -7,7 +7,7 @@ namespace Documents.Services
 
     public interface IUsefulService
     {
-        public string GetUserIdFromClaimsPrincipal(ClaimsPrincipal user);
+        //public string GetUserIdFromClaimsPrincipal(ClaimsPrincipal user);
         public Task<bool> CheckPassportIfExisted(Guid userId);
         public Task<bool> CheckEducationDocIfExisted(Guid userId);
         public Task<PassportDB> GetPassportByUserId(Guid userId);

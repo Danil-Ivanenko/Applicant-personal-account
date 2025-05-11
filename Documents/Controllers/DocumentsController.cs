@@ -1,4 +1,5 @@
 using Documents.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyLib.DTO;
 using MyLib.enums;
@@ -26,6 +27,7 @@ public class DocumentsController : ControllerBase
     {
         return Ok(await _documentsService.EntrantChangePassport(changes, User));
     }
+
     [HttpGet("entrant-get-passport")]
     public async Task<IActionResult> EntrantGetHisPassport()
     {
@@ -94,7 +96,12 @@ public class DocumentsController : ControllerBase
     {
         return Ok(await _documentsService.GetFile(id));
     }
-
+    [Authorize(Roles = "Entrant")]
+    [HttpGet("test")]
+    public async Task<IActionResult> sdadsad()
+    {
+        return Ok(await _documentsService.Test());
+    }
     //var (content, contentType, fileName) = await _documentsService.Ge1tFile(id);
     //return File(content, contentType, fileName); -- ссылка на файл
     //return File(content, contentType); -- файл

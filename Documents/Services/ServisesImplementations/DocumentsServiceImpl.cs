@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MyLib.Data;
 using MyLib.DTO;
 using MyLib.enums;
+using MyLib.UniversalUsefulService;
 using System.IO;
 using System.Security.Claims;
 using University.Constants;
@@ -22,10 +23,14 @@ namespace Documents.Services.ServisesImplementations
             _context = context;
             _usefulService = usefulService;
         }
+        public async Task<Guid> Test()
+        {
+            return (Guid.NewGuid());
+        }
 
         public async Task<PassportDB> EntrantCreatePassport(CreatePassportDTO passport, ClaimsPrincipal user)
         {
-            var userId = _usefulService.GetUserIdFromClaimsPrincipal(user);
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
 
             if (await _usefulService.CheckPassportIfExisted(new Guid(userId)) == true)
             {
@@ -45,7 +50,7 @@ namespace Documents.Services.ServisesImplementations
         }
         public async Task<PassportDB> EntrantChangePassport(PassportChangeDTO changes, ClaimsPrincipal user)
         {
-            var userId = _usefulService.GetUserIdFromClaimsPrincipal(user);
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
 
             var passport = await _usefulService.GetPassportByUserId(new Guid(userId));
 
@@ -59,7 +64,7 @@ namespace Documents.Services.ServisesImplementations
         }
         public async Task<PassportDB> EntrantGetHisPassport( ClaimsPrincipal user)
         {
-            var userId = _usefulService.GetUserIdFromClaimsPrincipal(user);
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var passport = await _usefulService.GetPassportByUserId(new Guid(userId));
             return (passport);
         }
@@ -72,7 +77,7 @@ namespace Documents.Services.ServisesImplementations
 
         public async Task<EducationDocumentDB> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user)
         {
-            var userId = _usefulService.GetUserIdFromClaimsPrincipal(user);
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             if (await _usefulService.CheckEducationDocIfExisted(new Guid(userId)) == true)
             {
                 throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.EDUCATION_DOCUMENT_ALREADY_EXIST);
@@ -89,7 +94,7 @@ namespace Documents.Services.ServisesImplementations
         }
         public async Task<EducationDocumentDB> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user)
         {
-            var userId = _usefulService.GetUserIdFromClaimsPrincipal(user);
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
 
             var educationDoc = await _usefulService.GetEducationDocByUserId(new Guid(userId));
 
@@ -102,7 +107,7 @@ namespace Documents.Services.ServisesImplementations
         }
         public async Task<EducationDocumentDB> EntrantGetHisEducationDoc(ClaimsPrincipal user)
         {
-            var userId = _usefulService.GetUserIdFromClaimsPrincipal(user);
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var educationDoc = await _usefulService.GetEducationDocByUserId(new Guid(userId));
             return (educationDoc);
         }
@@ -138,7 +143,7 @@ namespace Documents.Services.ServisesImplementations
 
         public async Task<Guid> EntrantAddFile(IFormFile uploadedFile, ScanType scanType, ClaimsPrincipal user)
         {
-            var userId = _usefulService.GetUserIdFromClaimsPrincipal(user);
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             if (!Directory.Exists("/Files"))
             { Directory.CreateDirectory("/Files"); }
             if (!_usefulService.IsValidImageHeader(uploadedFile))
@@ -173,7 +178,7 @@ namespace Documents.Services.ServisesImplementations
         }
         public async Task EntrantDeleteFile( ScanType scanType, ClaimsPrincipal user)
         {
-            var userId = _usefulService.GetUserIdFromClaimsPrincipal(user);
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
 
             if (scanType == ScanType.Passport)
             {
@@ -193,7 +198,7 @@ namespace Documents.Services.ServisesImplementations
 
         public async Task<(byte[]? Content, string ContentType, string FileName)> EntrantGetFile(ScanType scanType, ClaimsPrincipal user)
         {
-            var userId = _usefulService.GetUserIdFromClaimsPrincipal(user);
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
 
             if (scanType == ScanType.Passport)
             {
@@ -231,6 +236,5 @@ namespace Documents.Services.ServisesImplementations
         }
 
 
-  
     }
 }

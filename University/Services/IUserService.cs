@@ -10,9 +10,11 @@ namespace University.Services
         public Task<TokenResponseDTO> RegisterEntrant(EntrantRegisterDTO user);
         public Task Logout(string? token, ClaimsPrincipal user);
         public Task<EntrantProfileDTO> EditEntrantProfile(ClaimsPrincipal user, EntrantProfileChangeDTO changes);
-        public Task<EntrantProfileDTO> GetMyEntntProfile(ClaimsPrincipal user);
+        public Task<EntrantProfileDTO> GetMyEntntProfile(ClaimsPrincipal user, string? token);
         public Task<ManagerProfileDTO> GetMyManagerProfile(ClaimsPrincipal user);
         public Task<ManagerProfileDTO> ChangeMyManagerProfile(ClaimsPrincipal user, ManagerProfileChangeDTO changes);
         public Task<EntrantProfileDTO> ManagerChangeEnrantProfile(Guid userId, EntrantProfileChangeByManagerDTO changes);
+        public Task<EntrantProfileDTO> ManagerGetEnrantProfile(Guid userId, string? token);
+        public  Task<string> getToken(ClaimsPrincipal user, string? token);
     }
 }
