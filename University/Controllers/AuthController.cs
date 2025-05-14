@@ -44,7 +44,7 @@ namespace University.Controllers
         //[CheckTokenLife]
         public async Task<IActionResult> entrantChangeProfile(EntrantProfileChangeDTO changes)
         {
-            return Ok(await _userService.EditEntrantProfile(User, changes));
+            return Ok(await _userService.EditEntrantProfile(User, changes, getToken()));
         }
 
         [HttpGet("my-entrant-profile")]
@@ -52,9 +52,9 @@ namespace University.Controllers
         //[CheckTokenLife]
         public async Task<IActionResult> GetMyEntntProfile()
         {
-            var authHeader = HttpContext.Request.Headers["Authorization"];
-            var token = authHeader[0].Substring("Bearer ".Length);
-            return Ok(await _userService.GetMyEntntProfile(User, token));
+            //var authHeader = HttpContext.Request.Headers["Authorization"];
+            //var token = authHeader[0].Substring("Bearer ".Length);
+            return Ok(await _userService.GetMyEntntProfile(User, getToken()));
         }
 
         [HttpGet("my-manager-profile")]
@@ -78,18 +78,16 @@ namespace University.Controllers
         //[CheckTokenLife]
         public async Task<IActionResult> ManagerChangeEnrantProfile([FromRoute] Guid id, EntrantProfileChangeByManagerDTO changes)
         {
-            return Ok(await _userService.ManagerChangeEnrantProfile(id, changes));
+            return Ok(await _userService.ManagerChangeEnrantProfile(id, changes, getToken()));
+        }
+        private string getToken()
+        {
+            //var authHeader = HttpContext.Request.Headers["Authorization"];
+            //var token = authHeader[0].Substring("Bearer ".Length);
+            //return token;
+            return HttpContext.GetTokenAsync("access_token").Result;
         }
 
-        [HttpGet("1234")]
-        [Authorize(Roles = "Entrant")]
-        //[CheckTokenLife]
-        public async Task<IActionResult> ManagerChangeEnrantProfile1234()
-        {
-            var authHeader = HttpContext.Request.Headers["Authorization"];
-            var token = authHeader[0].Substring("Bearer ".Length);
-            return Ok(await _userService.getToken(User, token));
-        }
 
     }
 }

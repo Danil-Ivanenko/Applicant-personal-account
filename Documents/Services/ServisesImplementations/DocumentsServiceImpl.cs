@@ -23,10 +23,6 @@ namespace Documents.Services.ServisesImplementations
             _context = context;
             _usefulService = usefulService;
         }
-        public async Task<Guid> Test()
-        {
-            return (Guid.NewGuid());
-        }
 
         public async Task<PassportDB> EntrantCreatePassport(CreatePassportDTO passport, ClaimsPrincipal user)
         {

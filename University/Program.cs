@@ -8,6 +8,8 @@ using University.Middleware;
 using University.Services.ServisesImplementations;
 using University.Services;
 using University;
+using Auth.Services;
+using Auth.Services.ServisesImplementations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +63,7 @@ builder.Services.AddDbContext<DataContext>(options => options.UseNpgsql(connecti
 builder.Services.AddTransient<IUserService, UserServiceImpl>();
 builder.Services.AddScoped<ITokenService, TokenServiceImpl>();
 builder.Services.AddTransient<IHasherService, HasherServiceImpl>();
+builder.Services.AddTransient<IUsefulAuthService, UsefulAuthServiceImpl>();
 builder.Services.AddHttpClient();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

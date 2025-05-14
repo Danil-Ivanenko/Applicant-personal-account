@@ -23,6 +23,5 @@ namespace Documents.Services
         public  Task EntrantDeleteFile(ScanType scanType, ClaimsPrincipal user);
         public  Task<(byte[]? Content, string ContentType, string FileName)> EntrantGetFile(ScanType scanType, ClaimsPrincipal user);
         public Task<(byte[]? Content, string ContentType, string FileName)> GetFile(Guid fileId);
-        public Task<Guid> Test();
     }
 }
