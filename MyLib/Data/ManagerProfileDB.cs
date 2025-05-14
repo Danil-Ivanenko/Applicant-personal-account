@@ -1,4 +1,4 @@
-﻿namespace University.Data
+﻿namespace MyLib.Data
 {
     public class ManagerProfileDB
     {

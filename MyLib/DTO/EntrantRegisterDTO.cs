@@ -1,7 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations;
-using University.enums;
+﻿using MyLib.enums;
+using System.ComponentModel.DataAnnotations;
 
-namespace University.DTO
+
+namespace MyLib.DTO
 {
     public class EntrantRegisterDTO
     {

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyLib.DTO;
 using System.Threading.Channels;
-using University.DTO;
 using University.Services;
 
 namespace University.Controllers

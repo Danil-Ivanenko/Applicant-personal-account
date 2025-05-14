@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MyLib.Constants;
 using MyLib.Data;
+using MyLib.Exceptions;
 using System.Security.Claims;
-using University.Constants;
-using University.Exceptions;
 
 namespace Documents.Services.ServisesImplementations
 {

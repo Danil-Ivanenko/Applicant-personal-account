@@ -1,4 +1,4 @@
-﻿namespace University.DTO
+﻿namespace MyLib.DTO
 {
     public class TokenResponseDTO
     {

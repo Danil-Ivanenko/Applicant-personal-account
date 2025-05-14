@@ -2,10 +2,11 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using University.Constants;
-using University.Exceptions;
+using MyLib.Constants;
+using MyLib.Exceptions;
 
-namespace University.Middleware
+
+namespace MyLib.Middleware
 {
     public class GlobalExceptionHandler : IExceptionHandler
     {

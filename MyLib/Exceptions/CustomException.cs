@@ -1,4 +1,4 @@
-﻿namespace University.Exceptions
+﻿namespace MyLib.Exceptions
 {
     public class CustomException : Exception
     {

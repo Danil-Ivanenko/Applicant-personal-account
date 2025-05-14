@@ -1,4 +1,4 @@
-﻿namespace University.Constants
+﻿namespace MyLib.Constants
 {
     public class ErrorTitles
     {

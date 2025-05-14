@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 
-namespace University.Exceptions
+namespace MyLib.Exceptions
 {
     public class NotFoundException : CustomException
     {

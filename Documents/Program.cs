@@ -4,9 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
 using System.Text.Json.Serialization;
-using University.Middleware;
 
-using University;
 using Documents;
 using Documents.Services;
 using Documents.Services.ServisesImplementations;

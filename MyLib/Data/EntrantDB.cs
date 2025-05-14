@@ -1,6 +1,7 @@
-﻿using University.enums;
+﻿
+using MyLib.enums;
 
-namespace University.Data
+namespace MyLib.Data
 {
     public class EntrantDB
     {

@@ -1,5 +1,6 @@
-﻿using MyLib.DTO;
-using University.Data;
+﻿using MyLib.Data;
+using MyLib.DTO;
+
 
 namespace MyLib.Extensions
 {

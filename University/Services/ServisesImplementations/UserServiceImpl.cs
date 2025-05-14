@@ -1,9 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
-using University.Constants;
-using University.Data;
-using University.DTO;
-using University.Exceptions;
+
 
 using MyLib.DTO;
 using MyLib.Extensions;
@@ -13,6 +10,8 @@ using System.Net.Http.Headers;
 using MyLib.Data;
 using static System.Net.WebRequestMethods;
 using Auth.Services;
+using MyLib.Exceptions;
+using MyLib.Constants;
 
 namespace University.Services.ServisesImplementations
 {
@@ -162,7 +161,7 @@ namespace University.Services.ServisesImplementations
             if (changes.Password != null) { foundEntrant.Password = _hasherService.HashPassword(changes.Password); }
             if (changes.BirthDate != null) { foundEntrant.BirthDate = (DateOnly)changes.BirthDate; }
             if (changes.Gender != null) { foundEntrant.Gender = (bool)changes.Gender; }
-            if (changes.Citizenship != null) { foundEntrant.Citizenship = (enums.Citizenship)changes.Citizenship; }
+            if (changes.Citizenship != null) { foundEntrant.Citizenship = (MyLib.enums.Citizenship)changes.Citizenship; }
             if (changes.PhoneNumber != null) { foundEntrant.PhoneNumber = changes.PhoneNumber; }
             await _context.SaveChangesAsync();
             return (foundEntrant.ToEntrantProfileDTO(
@@ -221,7 +220,7 @@ namespace University.Services.ServisesImplementations
             if (changes.Email != null) { await _usefulAuthService.CheckEmailIfUsed(changes.Email);  foundEntrant.Email = changes.Email; }
             if (changes.BirthDate != null) { foundEntrant.BirthDate = (DateOnly)changes.BirthDate; }
             if (changes.Gender != null) { foundEntrant.Gender = (bool)changes.Gender; }
-            if (changes.Citizenship != null) { foundEntrant.Citizenship = (enums.Citizenship)changes.Citizenship; }
+            if (changes.Citizenship != null) { foundEntrant.Citizenship = (MyLib.enums.Citizenship)changes.Citizenship; }
             if (changes.PhoneNumber != null) { foundEntrant.PhoneNumber = changes.PhoneNumber; }
             await _context.SaveChangesAsync();
 

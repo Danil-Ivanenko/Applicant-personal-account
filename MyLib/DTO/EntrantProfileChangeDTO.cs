@@ -1,7 +1,7 @@
 ﻿
+using MyLib.enums;
 using System.ComponentModel.DataAnnotations;
 
-using University.enums;
 
 namespace MyLib.DTO
 {

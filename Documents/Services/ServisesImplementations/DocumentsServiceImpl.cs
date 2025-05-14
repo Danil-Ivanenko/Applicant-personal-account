@@ -1,15 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MyLib.Constants;
 using MyLib.Data;
 using MyLib.DTO;
 using MyLib.enums;
+using MyLib.Exceptions;
 using MyLib.UniversalUsefulService;
 using System.IO;
 using System.Security.Claims;
-using University.Constants;
-using University.Data;
-using University.DTO;
-using University.Exceptions;
+
 
 namespace Documents.Services.ServisesImplementations
 {

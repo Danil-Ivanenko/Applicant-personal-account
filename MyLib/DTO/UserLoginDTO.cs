@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace University.DTO
+namespace MyLib.DTO
 {
     public class UserLoginDTO
     {

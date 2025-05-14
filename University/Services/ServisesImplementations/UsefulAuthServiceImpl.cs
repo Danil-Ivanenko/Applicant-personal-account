@@ -1,14 +1,14 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
+using MyLib.Constants;
 using MyLib.Data;
 using MyLib.DTO;
+using MyLib.Exceptions;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Json;
 using University;
-using University.Constants;
-using University.Data;
-using University.Exceptions;
+
 using University.Services;
 
 namespace Auth.Services.ServisesImplementations

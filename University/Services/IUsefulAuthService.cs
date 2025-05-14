@@ -1,4 +1,6 @@
-﻿using University.Data;
+﻿
+
+using MyLib.Data;
 
 namespace Auth.Services
 {

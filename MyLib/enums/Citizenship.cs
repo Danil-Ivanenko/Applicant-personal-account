@@ -1,4 +1,4 @@
-﻿namespace University.enums
+﻿namespace MyLib.enums
 {
     public enum Citizenship
     {

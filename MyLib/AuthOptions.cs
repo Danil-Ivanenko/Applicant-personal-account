@@ -1,7 +1,7 @@
 ﻿using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
-namespace University
+namespace MyLib
 {
     public class AuthOptions
     {

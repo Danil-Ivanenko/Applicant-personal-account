@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using University.Data;
+using MyLib.Data;
+
 
 namespace University
 {
