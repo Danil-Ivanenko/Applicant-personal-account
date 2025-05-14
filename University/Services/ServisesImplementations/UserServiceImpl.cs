@@ -211,7 +211,7 @@ namespace University.Services.ServisesImplementations
 
         
 
-        public async Task<EntrantProfileDTO> ManagerChangeEnrantProfile(Guid userId, EntrantProfileChangeByManagerDTO changes, string token) 
+        public async Task<EntrantProfileDTO> ManagerChangeEnrantProfile(Guid userId, EntrantProfileChangeByManagerDTO changes, string token) //?
         {
 
 

@@ -71,7 +71,7 @@ namespace Documents.Services.ServisesImplementations
             return (passport);
         }
 
-        public async Task<EducationDocumentDB> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user)
+        public async Task<EducationDocumentDB> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user) //? поле справочника
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             if (await _usefulService.CheckEducationDocIfExisted(new Guid(userId)) == true)
@@ -113,7 +113,7 @@ namespace Documents.Services.ServisesImplementations
             return (educationDoc);
         }
         //Менеджер может просматривать данные(и фото) всех абитуриентов, но редактировать только тех абитуриентов, для которых он назначен менеджером. VVV
-
+        //?
         public async Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId)
         {
 

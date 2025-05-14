@@ -52,8 +52,6 @@ namespace University.Controllers
         //[CheckTokenLife]
         public async Task<IActionResult> GetMyEntntProfile()
         {
-            //var authHeader = HttpContext.Request.Headers["Authorization"];
-            //var token = authHeader[0].Substring("Bearer ".Length);
             return Ok(await _userService.GetMyEntntProfile(User, getToken()));
         }
 
@@ -79,6 +77,14 @@ namespace University.Controllers
         public async Task<IActionResult> ManagerChangeEnrantProfile([FromRoute] Guid id, EntrantProfileChangeByManagerDTO changes)
         {
             return Ok(await _userService.ManagerChangeEnrantProfile(id, changes, getToken()));
+        }
+
+        [HttpGet("manager-get-entrant-profile/{id}")]
+        [Authorize(Roles = "Manager,MainManager,Admin")]
+        //[CheckTokenLife]
+        public async Task<IActionResult> ManagerGetEnrantProfile([FromRoute] Guid id)
+        {
+            return Ok(await _userService.ManagerGetEnrantProfile(id, getToken()));
         }
         private string getToken()
         {

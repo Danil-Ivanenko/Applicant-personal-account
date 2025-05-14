@@ -8,8 +8,8 @@ namespace Documents
 
         public DbSet<PassportDB> Passports { get; set; }
         public DbSet<EducationDocumentDB> EducationDocuments { get; set; }
-        public DbSet<EducationDocumentTypeModel> EducationDocumentTypeModels { get; set; }
-        public DbSet<EducationLevelModel> EducationLevelModels { get; set; }
+        public DbSet<EducationDocumentTypeModel> EducationDocumentTypeModels { get; set; } //? в другую бд
+        public DbSet<EducationLevelModel> EducationLevelModels { get; set; } //? в другую бд
         public DbSet<FileDB> Files { get; set; }
         public DataContext(DbContextOptions options) : base(options) { }
 
