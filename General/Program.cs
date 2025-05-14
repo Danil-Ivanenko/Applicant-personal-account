@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using University.Middleware;
 using University;
 using General;
+using MyLib;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,4 +24,26 @@ SetupSettings.BuilAuthsCors(builder);
 
 var app = builder.Build();
 
-SetupSettings.RunProject(app);
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+using var serviceScope = app.Services.CreateScope();
+
+var context = serviceScope.ServiceProvider.GetService<DataContext>();
+
+context?.Database.Migrate();
+
+app.UseExceptionHandler();
+
+app.UseHttpsRedirection();
+
+app.UseCors();
+app.UseAuthorization();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();

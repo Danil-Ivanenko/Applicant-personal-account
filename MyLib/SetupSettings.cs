@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Security.Cryptography;
@@ -7,7 +8,7 @@ using System.Text.Json.Serialization;
 using University;
 using University.Middleware;
 
-namespace General
+namespace MyLib
 {
     public static class SetupSettings
     {
@@ -94,32 +95,5 @@ namespace General
             });
         }
 
-        public static void RunProject(WebApplication app)
-        {
-            if (app.Environment.IsDevelopment())
-            {
-                app.UseSwagger();
-                app.UseSwaggerUI();
-            }
-
-            using var serviceScope = app.Services.CreateScope();
-
-            var context = serviceScope.ServiceProvider.GetService<DataContext>();
-
-            context?.Database.Migrate();
-
-            app.UseExceptionHandler();
-
-            app.UseHttpsRedirection();
-
-            app.UseCors();
-            app.UseAuthorization();
-            app.UseAuthorization();
-
-            app.MapControllers();
-
-            app.Run();
-
-        }
     }
 }
