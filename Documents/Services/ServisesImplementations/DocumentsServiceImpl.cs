@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using MyLib.Constants;
 using MyLib.Data;
+using MyLib.Data.Short;
 using MyLib.DTO;
 using MyLib.enums;
 using MyLib.Exceptions;
@@ -17,10 +18,12 @@ namespace Documents.Services.ServisesImplementations
 
         private readonly DataContext _context;
         private readonly IUsefulService _usefulService;
-        public DocumentsServiceImpl(DataContext context, IUsefulService usefulService)
+        private readonly HttpClient _httpClient;
+        public DocumentsServiceImpl(DataContext context, IUsefulService usefulService, HttpClient httpClient)
         {
             _context = context;
             _usefulService = usefulService;
+            _httpClient = httpClient;
         }
 
         public async Task<PassportDB> EntrantCreatePassport(CreatePassportDTO passport, ClaimsPrincipal user)
@@ -70,43 +73,42 @@ namespace Documents.Services.ServisesImplementations
             return (passport);
         }
 
-        public async Task<EducationDocumentDB> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user) //? поле справочника
+        public async Task<EducationDocumentDBShort> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user) //? поле справочника
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             if (await _usefulService.CheckEducationDocIfExisted(new Guid(userId)) == true)
             {
                 throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.EDUCATION_DOCUMENT_ALREADY_EXIST);
             }
-            var educationDocType = await _usefulService.GetEducationDocType(doc.EducationDocumentId);
-            EducationDocumentDB newDoc = new EducationDocumentDB
+            await _usefulService.validEdDocType(doc.EducationDocumentId);
+            EducationDocumentDBShort newDoc = new EducationDocumentDBShort
             {
                 UserId = new Guid(userId),
-                EducationDocumentType = educationDocType
+                EducationDocumentTypeModelId = doc.EducationDocumentId
             };
             _context.EducationDocuments.Add(newDoc);
             await _context.SaveChangesAsync();
             return (newDoc);
         }
-        public async Task<EducationDocumentDB> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user)
+        public async Task<EducationDocumentDBShort> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user)
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
 
             var educationDoc = await _usefulService.GetEducationDocByUserId(new Guid(userId));
 
-            var educationDocType = await _usefulService.GetEducationDocType(changes.EducationDocumentId);
-
-            educationDoc.EducationDocumentType = educationDocType;
+            await _usefulService.validEdDocType(changes.EducationDocumentId);
+            educationDoc.EducationDocumentTypeModelId = changes.EducationDocumentId;
             await _context.SaveChangesAsync();
 
             return (educationDoc);
         }
-        public async Task<EducationDocumentDB> EntrantGetHisEducationDoc(ClaimsPrincipal user)
+        public async Task<EducationDocumentDBShort> EntrantGetHisEducationDoc(ClaimsPrincipal user)
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var educationDoc = await _usefulService.GetEducationDocByUserId(new Guid(userId));
             return (educationDoc);
         }
-        public async Task<EducationDocumentDB> ManagerGetEducationDocument(Guid userId)
+        public async Task<EducationDocumentDBShort> ManagerGetEducationDocument(Guid userId)
         {
             var educationDoc = await _usefulService.GetEducationDocByUserId(userId);
             return (educationDoc);
@@ -125,11 +127,11 @@ namespace Documents.Services.ServisesImplementations
             return (passport);
         }
 
-        public async Task<EducationDocumentDB> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId)
+        public async Task<EducationDocumentDBShort> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId)
         {
             var educationDoc = await _usefulService.GetEducationDocByUserId(entrantId);
-            var educationDocType = await _usefulService.GetEducationDocType(changes.EducationDocumentId);
-            educationDoc.EducationDocumentType = educationDocType;
+            await _usefulService.validEdDocType(changes.EducationDocumentId);
+            educationDoc.EducationDocumentTypeModelId = changes.EducationDocumentId;
             await _context.SaveChangesAsync();
             return (educationDoc);
         }

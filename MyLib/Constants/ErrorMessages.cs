@@ -27,5 +27,6 @@
         public const string INVALID_FILE_TYPE = "Invalid file type";
         public const string INVALID_FILE_PATH = "Invalid file path";
         public const string FILE_ALREADY_EXIST = "File already exist";
+        public const string YOU_NEED_AN_EDUCATION_DOCUMENT = "You need an educaion document";
     }
 }

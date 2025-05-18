@@ -5,6 +5,8 @@ using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 using General;
 using MyLib;
+using General.Services;
+using General.Services.ServisesImplementations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,9 +16,9 @@ SetupSettings.AddSwagger(builder);
 
 var connection = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<DataContext>(options => options.UseNpgsql(connection));
-//builder.Services.AddTransient<IDocumentsService, DocumentsServiceImpl>();
-//builder.Services.AddTransient<IUsefulService, UsefulServiceImpl>();
-//builder.Services.AddHttpClient();
+builder.Services.AddTransient<IGeneralService, GeneralServiceImpl>();
+builder.Services.AddTransient<IUsefulGeneralService, UsefulGeneralServiceImpl>();
+builder.Services.AddHttpClient();
 
 SetupSettings.BuilAuthsCors(builder);
 

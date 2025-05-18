@@ -8,7 +8,8 @@ namespace MyLib.Data
 {
     public class EducationLevelModel
     {
-        public Guid Id { get; set; }
+        public int Id { get; set; }
         public string Name { get; set; }
+        public List<EducationDocumentTypeModel>? EducationDocumentTypeModels { get; set; }
     }
 }

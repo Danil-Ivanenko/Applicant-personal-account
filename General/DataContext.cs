@@ -24,8 +24,13 @@ namespace General
             modelBuilder.Entity<EducationLevelModel>().HasKey(e => e.Id);
             modelBuilder.Entity<EducationLevelModel>().ToTable("EducationLevelModels");
 
-            modelBuilder.Entity<EducationDocumentTypeModel>().HasKey(e => e.Id);
-            modelBuilder.Entity<EducationDocumentTypeModel>().ToTable("EducationDocumentTypeModels");
+            //modelBuilder.Entity<EducationDocumentTypeModel>().HasKey(e => e.Id);
+            //modelBuilder.Entity<EducationDocumentTypeModel>().ToTable("EducationDocumentTypeModels");
+
+            modelBuilder.Entity<EducationDocumentTypeModel>()
+            .HasOne(ed => ed.EducationLevel)
+            .WithMany(); 
+
 
 
             base.OnModelCreating(modelBuilder);

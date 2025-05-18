@@ -22,68 +22,6 @@ namespace Documents.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("MyLib.Data.EducationDocumentDB", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("EducationDocumentTypeId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("FileId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("UserId");
-
-                    b.HasIndex("EducationDocumentTypeId");
-
-                    b.ToTable("EducationDocuments", (string)null);
-                });
-
-            modelBuilder.Entity("MyLib.Data.EducationDocumentTypeModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreateTime")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("EducationLevelId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EducationLevelId");
-
-                    b.ToTable("EducationDocumentTypeModels", (string)null);
-                });
-
-            modelBuilder.Entity("MyLib.Data.EducationLevelModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("EducationDocumentTypeModelId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EducationDocumentTypeModelId");
-
-                    b.ToTable("EducationLevelModels", (string)null);
-                });
-
             modelBuilder.Entity("MyLib.Data.FileDB", b =>
                 {
                     b.Property<Guid>("Id")
@@ -130,38 +68,21 @@ namespace Documents.Migrations
                     b.ToTable("passports", (string)null);
                 });
 
-            modelBuilder.Entity("MyLib.Data.EducationDocumentDB", b =>
+            modelBuilder.Entity("MyLib.Data.Short.EducationDocumentDBShort", b =>
                 {
-                    b.HasOne("MyLib.Data.EducationDocumentTypeModel", "EducationDocumentType")
-                        .WithMany()
-                        .HasForeignKey("EducationDocumentTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
-                    b.Navigation("EducationDocumentType");
-                });
+                    b.Property<Guid>("EducationDocumentTypeModelId")
+                        .HasColumnType("uuid");
 
-            modelBuilder.Entity("MyLib.Data.EducationDocumentTypeModel", b =>
-                {
-                    b.HasOne("MyLib.Data.EducationLevelModel", "EducationLevel")
-                        .WithMany()
-                        .HasForeignKey("EducationLevelId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<Guid?>("FileId")
+                        .HasColumnType("uuid");
 
-                    b.Navigation("EducationLevel");
-                });
+                    b.HasKey("UserId");
 
-            modelBuilder.Entity("MyLib.Data.EducationLevelModel", b =>
-                {
-                    b.HasOne("MyLib.Data.EducationDocumentTypeModel", null)
-                        .WithMany("NextEducationLevels")
-                        .HasForeignKey("EducationDocumentTypeModelId");
-                });
-
-            modelBuilder.Entity("MyLib.Data.EducationDocumentTypeModel", b =>
-                {
-                    b.Navigation("NextEducationLevels");
+                    b.ToTable("EducationDocuments", (string)null);
                 });
 #pragma warning restore 612, 618
         }

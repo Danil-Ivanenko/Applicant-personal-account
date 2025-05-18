@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using MyLib.Constants;
 using MyLib.Data;
+using MyLib.Data.Short;
 using MyLib.DTO;
 using MyLib.Exceptions;
 using System.Net.Http.Headers;
@@ -47,7 +48,7 @@ namespace Auth.Services.ServisesImplementations
                     var response = await _httpClient.SendAsync(request);
 
                     string responseBody = await response.Content.ReadAsStringAsync();
-                    EducationDocumentDB? data = JsonSerializer.Deserialize<EducationDocumentDB>(responseBody, new JsonSerializerOptions
+                    EducationDocumentDBShort? data = JsonSerializer.Deserialize<EducationDocumentDBShort>(responseBody, new JsonSerializerOptions
                     {
                         PropertyNameCaseInsensitive = true
                     });

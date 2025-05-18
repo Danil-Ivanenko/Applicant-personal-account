@@ -1,19 +1,22 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MyLib.Constants;
 using MyLib.Data;
+using MyLib.Data.Short;
 using MyLib.Exceptions;
+using System.Net.Http.Headers;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace Documents.Services.ServisesImplementations
 {
     public class UsefulServiceImpl : IUsefulService
     {
         private readonly DataContext _context;
-
-        public UsefulServiceImpl(DataContext context)
+        private readonly HttpClient _httpClient;
+        public UsefulServiceImpl(DataContext context, HttpClient httpClient)
         {
             _context = context;
-
+            _httpClient = httpClient;
         }
 
         public async Task<bool> CheckPassportIfExisted(Guid userId)
@@ -25,7 +28,7 @@ namespace Documents.Services.ServisesImplementations
             }
             return false;
         }
-        public async Task<bool> CheckEducationDocIfExisted(Guid userId)
+        public async Task<bool> CheckEducationDocIfExisted(Guid userId)//?
         {
             var foundDoc = await _context.EducationDocuments.FirstOrDefaultAsync(e => e.UserId == userId);
             if (foundDoc != null)
@@ -33,6 +36,28 @@ namespace Documents.Services.ServisesImplementations
                 return true;
             }
             return false;
+        }
+
+        public async Task validEdDocType(Guid id)
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Get,
+            $"https://localhost:7035/General/check-EdDocType/{id}"))
+            {
+
+                //request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                bool data = JsonSerializer.Deserialize<bool>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (!data)
+                {
+                    throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.KEY_NOT_FOUND);
+                }
+            }
         }
 
         public async Task<PassportDB> GetPassportByUserId(Guid userId)
@@ -45,7 +70,7 @@ namespace Documents.Services.ServisesImplementations
             throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.PASSPORT_DOES_NOT_EXIST);
         }
 
-        public async Task<EducationDocumentDB> GetEducationDocByUserId(Guid userId)
+        public async Task<EducationDocumentDBShort> GetEducationDocByUserId(Guid userId)
         {
             var educationDoc = await _context.EducationDocuments.FirstOrDefaultAsync(d => d.UserId == userId);
             if (educationDoc == null)
@@ -54,13 +79,7 @@ namespace Documents.Services.ServisesImplementations
             }
             return educationDoc;
         }
-        public async Task<EducationDocumentTypeModel> GetEducationDocType(Guid id)
-        {
-            var educationDocType = await _context.EducationDocumentTypeModels.FirstOrDefaultAsync(d => d.Id == id);
-            if (educationDocType == null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.EDUCATION_DOCUMENT_DOES_NOT_EXIST); }
-            return educationDocType;
 
-        }
         public async Task<(byte[]? Content, string ContentType, string FileName)> GetFileToAPI(Guid? fileId)
         {
 

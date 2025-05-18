@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyLib.DTO;
+using MyLib.Extensions;
 using System.Threading.Channels;
 using University.Services;
 
@@ -43,15 +44,15 @@ namespace University.Controllers
         //[CheckTokenLife]
         public async Task<IActionResult> entrantChangeProfile(EntrantProfileChangeDTO changes)
         {
-            return Ok(await _userService.EditEntrantProfile(User, changes, getToken()));
+            return Ok(await _userService.EditEntrantProfile(User, changes, HttpContext.getToken()));
         }
 
         [HttpGet("my-entrant-profile")]
         [Authorize(Roles = "Entrant")]
         //[CheckTokenLife]
-        public async Task<IActionResult> GetMyEntntProfile()
+        public async Task<IActionResult> GetMyEntntProfile()    
         {
-            return Ok(await _userService.GetMyEntntProfile(User, getToken()));
+            return Ok(await _userService.GetMyEntntProfile(User, HttpContext.getToken()));
         }
 
         [HttpGet("my-manager-profile")]
@@ -75,7 +76,7 @@ namespace University.Controllers
         //[CheckTokenLife]
         public async Task<IActionResult> ManagerChangeEnrantProfile([FromRoute] Guid id, EntrantProfileChangeByManagerDTO changes)
         {
-            return Ok(await _userService.ManagerChangeEnrantProfile(id, changes, getToken()));
+            return Ok(await _userService.ManagerChangeEnrantProfile(id, changes, HttpContext.getToken()));
         }
 
         [HttpGet("manager-get-entrant-profile/{id}")]
@@ -83,14 +84,7 @@ namespace University.Controllers
         //[CheckTokenLife]
         public async Task<IActionResult> ManagerGetEnrantProfile([FromRoute] Guid id)
         {
-            return Ok(await _userService.ManagerGetEnrantProfile(id, getToken()));
-        }
-        private string getToken()
-        {
-            //var authHeader = HttpContext.Request.Headers["Authorization"];
-            //var token = authHeader[0].Substring("Bearer ".Length);
-            //return token;
-            return HttpContext.GetTokenAsync("access_token").Result;
+            return Ok(await _userService.ManagerGetEnrantProfile(id, HttpContext.getToken()));
         }
 
 

@@ -32,8 +32,4 @@
     <ProjectReference Include="..\MyLib\MyLib.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Services\ServisesImplementations\" />
-  </ItemGroup>
-
 </Project>

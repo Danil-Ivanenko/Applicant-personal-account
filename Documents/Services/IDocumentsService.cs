@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MyLib.Data;
+using MyLib.Data.Short;
 using MyLib.DTO;
 using MyLib.enums;
 using System.Security.Claims;
@@ -12,13 +13,13 @@ namespace Documents.Services
         public Task<PassportDB> EntrantCreatePassport(CreatePassportDTO passport, ClaimsPrincipal user);
         public Task<PassportDB> EntrantChangePassport(PassportChangeDTO changes, ClaimsPrincipal user);
         public Task<PassportDB> EntrantGetHisPassport(ClaimsPrincipal user);
-        public Task<EducationDocumentDB> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user);
-        public Task<EducationDocumentDB> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user);
-        public Task<EducationDocumentDB> EntrantGetHisEducationDoc(ClaimsPrincipal user);
-        public  Task<EducationDocumentDB> ManagerGetEducationDocument(Guid userId);
+        public Task<EducationDocumentDBShort> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user);
+        public Task<EducationDocumentDBShort> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user);
+        public Task<EducationDocumentDBShort> EntrantGetHisEducationDoc(ClaimsPrincipal user);
+        public  Task<EducationDocumentDBShort> ManagerGetEducationDocument(Guid userId);
         public Task<PassportDB> ManagerGetPassport(Guid userId);
         public Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId);
-        public Task<EducationDocumentDB> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId);
+        public Task<EducationDocumentDBShort> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId);
         public Task<Guid> EntrantAddFile(IFormFile uploadedFile, ScanType scanType, ClaimsPrincipal user);
         public  Task EntrantDeleteFile(ScanType scanType, ClaimsPrincipal user);
         public  Task<(byte[]? Content, string ContentType, string FileName)> EntrantGetFile(ScanType scanType, ClaimsPrincipal user);
