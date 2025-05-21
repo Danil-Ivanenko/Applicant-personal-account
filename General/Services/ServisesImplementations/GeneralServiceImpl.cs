@@ -143,8 +143,8 @@ namespace General.Services.ServisesImplementations
             return edDocType;
         }
 
-        public async Task<ProgramPagedListModel> getPrograms( Guid? facultyId, int? educationLevelId,  string? educationForm,  string? language,  string? code, int page,
-                int pageSize)
+        public async Task<ProgramPagedListModel> getPrograms( Guid? facultyId, int? educationLevelId,  string? educationForm,  string? language,  string? code, int page =1,
+                int pageSize= 5)
         {
             IQueryable<EducationProgramModel> query = _context.EducationProgramModels
             .Include(el => el.Faculty)
@@ -186,10 +186,107 @@ namespace General.Services.ServisesImplementations
             };
 
         }
+        public async Task<EntrantEducationProgram> managerGetEntrance(Guid programId, ClaimsPrincipal user)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var entrantProgram = await _usefulGeneralService.getEntrantEducationProgramById(programId);
+            if (entrantProgram.managerId != null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.ENTRANCE_ALREADY_HAS_MANAGER); }
+            entrantProgram.managerId = new Guid(userId);
+            await _context.SaveChangesAsync();
+            return entrantProgram;
+        }
+        public async Task<EntrantEducationProgram> managerChangeEntranceStatus(Guid programId, EntranceStatus newEntranceStatus, ClaimsPrincipal user)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var entrantProgram = await _usefulGeneralService.getEntrantEducationProgramById(programId);
+            if (entrantProgram.managerId != new Guid(userId)) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_THE_MANAGER_OF_THIS_ENTRANCE); }
+            entrantProgram.EntranceStatus = newEntranceStatus;
+            await _context.SaveChangesAsync();
+            return entrantProgram;
+        }
+
+        public async Task<EntrantEducationProgram> managerRejectEntrance(Guid programId, ClaimsPrincipal user)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var entrantProgram = await _usefulGeneralService.getEntrantEducationProgramById(programId);
+            if (entrantProgram.managerId != new Guid(userId)) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_THE_MANAGER_OF_THIS_ENTRANCE); }
+            entrantProgram.managerId =null;
+            await _context.SaveChangesAsync();
+            return entrantProgram;
+        }
+        
 
         public async Task TestSendMessage()
         {
             await _usefulGeneralService.TestSendMessage("danilddanil222@gmail.com", "NewTEST");
+        }
+
+        public async  Task<List<EntrantEducationProgram>> getEntrantPrograms(Guid entrantId)
+        {
+            var programs = await _usefulGeneralService.getEntrantEducationPrograms(entrantId);
+            return programs;
+        }
+
+
+        public async Task<EntrancePagedListModel> getEntranceRequests(ClaimsPrincipal user, Guid? educationProgramId, List<Guid>? facultyIds , EntranceStatus? entranceStatus, bool? hasNoManager, bool? iAmManager, int page,
+        int pageSize)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            IQueryable<EntrantEducationProgram> query = _context.EntrantPrograms
+            .Include(el => el.Program)
+            .ThenInclude(e => e.Faculty);
+            if(educationProgramId != null)
+            {
+                query = query.Where(el => el.Program.Id == educationProgramId);
+            }
+            
+            if (facultyIds != null)
+            {
+                query = query.Where(c => facultyIds.Contains(c.Program.Id));
+            }
+            if(entranceStatus != null)
+            {
+                query = query.Where(c => c.EntranceStatus == entranceStatus);
+            }
+            if(hasNoManager != null)
+            {
+                if(hasNoManager == true)
+                {
+                    query = query.Where(c => c.managerId == null);
+                }
+                else
+                {
+                    query = query.Where(c => c.managerId != null);
+                }   
+            }
+            if(iAmManager !=null)
+            {
+                if (iAmManager == true)
+                {
+                    query = query.Where(c => c.managerId == new Guid(userId));
+                }
+                else
+                {
+                    query = query.Where(c => c.managerId != new Guid(userId));
+                }
+            }
+
+            int totalCount = await query.CountAsync();
+
+            query = query.Skip((page - 1) * pageSize)
+                         .Take(pageSize);
+            List<EntrantEducationProgram> programs = await query.ToListAsync();
+            return new EntrancePagedListModel
+            {
+                Programs = programs,
+                Pagination = new PageInfoModel
+                {
+                    Size = pageSize,
+                    Count = (int)Math.Ceiling((decimal)totalCount / pageSize),
+                    Current = page
+                }
+            };
+
         }
     }
 }

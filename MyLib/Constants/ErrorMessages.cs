@@ -32,5 +32,7 @@
         public const string YOU_HAVE_THE_MAXIMUM_NUMBER_OF_PROGRAMS = "You have the maximum number of programs";
         public const string YOU_ALREADY_HAVE_THIS_PROGRAM = "You already have this program";
         public const string WRONG_PRIORITY = "Wrong priority";
+        public const string ENTRANCE_ALREADY_HAS_MANAGER = "Entrance already has  manager";
+        public const string YOU_ARE_NOT_THE_MANAGER_OF_THIS_ENTRANCE = "You are not the manager of this entrance";
     }
 }
