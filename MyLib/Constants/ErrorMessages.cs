@@ -28,5 +28,9 @@
         public const string INVALID_FILE_PATH = "Invalid file path";
         public const string FILE_ALREADY_EXIST = "File already exist";
         public const string YOU_NEED_AN_EDUCATION_DOCUMENT = "You need an educaion document";
+        public const string YOU_CANT_ADD_THIS_PROGRAM = "You cant add this program";
+        public const string YOU_HAVE_THE_MAXIMUM_NUMBER_OF_PROGRAMS = "You have the maximum number of programs";
+        public const string YOU_ALREADY_HAVE_THIS_PROGRAM = "You already have this program";
+        public const string WRONG_PRIORITY = "Wrong priority";
     }
 }

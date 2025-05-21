@@ -37,4 +37,11 @@ public class GeneralController : ControllerBase
         await _generalService.AddDocTypes(add);
         return Ok();
     }
+
+    [HttpPost("test-rabbitMq")]//? тестовая
+    public async Task<IActionResult> testrabbitMq()
+    {
+        await _generalService.TestSendMessage();
+        return Ok();
+    }
 }

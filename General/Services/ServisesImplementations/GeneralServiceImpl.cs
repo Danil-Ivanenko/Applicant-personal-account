@@ -1,11 +1,17 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MyLib;
 using MyLib.Constants;
 using MyLib.Data;
 using MyLib.DTO;
+using MyLib.enums;
 using MyLib.Exceptions;
 using MyLib.UniversalUsefulService;
+using RabbitMQ.Client;
+using System.Net.Mail;
 using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
 
 namespace General.Services.ServisesImplementations
 {
@@ -25,7 +31,7 @@ namespace General.Services.ServisesImplementations
             _httpClient = httpClient;
         }
 
-        public  async Task<List<EntrantEducationProgram>> addProgram(Guid id, ClaimsPrincipal user, string token)//? провеить nextEducationLevels 
+        public  async Task<List<EntrantEducationProgram>> addProgram(Guid id, ClaimsPrincipal user, string token)
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var wishfulProgram = await _usefulGeneralService.getProgram(id);
@@ -45,6 +51,11 @@ namespace General.Services.ServisesImplementations
                 educationLevelMatches = entrantEdDoc.EducationLevel.Id == wishfulProgram.EducationLevel.Id;
             }
 
+            if(!educationLevelMatches)
+            {
+                throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_CANT_ADD_THIS_PROGRAM);
+            }
+
 
             var entrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(new Guid(userId));
             if (entrantPrograms.Count() < _maxSelectedPrograms)
@@ -57,18 +68,65 @@ namespace General.Services.ServisesImplementations
                         Id = Guid.NewGuid(),
                         Program = wishfulProgram,
                         entrantId = new Guid(userId),
-                        priority = entrantPrograms.Count() +1
+                        priority = entrantPrograms.Count() +1,
+                        EntranceStatus = EntranceStatus.Created
                     };
                     _context.EntrantPrograms.Add(newEntrantProgram);
                     await _context.SaveChangesAsync();
                 }
-
+                else
+                {
+                    throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ALREADY_HAVE_THIS_PROGRAM);
+                }
+                
             }
-            return entrantPrograms;
+            else
+            {
+                throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_HAVE_THE_MAXIMUM_NUMBER_OF_PROGRAMS);
+            }
+            var newEntrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(new Guid(userId));
+            return newEntrantPrograms;
 
 
 
         }
+
+        public async Task<List<EntrantEducationProgram>> entrantChangeProgramPriority(Guid id, int newPriority, ClaimsPrincipal user)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var changingProgram = await _usefulGeneralService.getEntrantEducationProgramByProgramAndEntrantId(id, new Guid(userId));
+            var entrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(new Guid(userId));
+            if( newPriority < 1 || entrantPrograms.Count() < newPriority)
+            {
+                throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.WRONG_PRIORITY);
+            }
+            var programWithNewPriorityForSwap = entrantPrograms.FirstOrDefault(el => el.priority == newPriority);
+            if(programWithNewPriorityForSwap ==null){ throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.WRONG_PRIORITY);}
+            
+            programWithNewPriorityForSwap.priority = changingProgram.priority;
+            changingProgram.priority = newPriority;
+            await _context.SaveChangesAsync();
+
+            var newEntrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(new Guid(userId));
+            return newEntrantPrograms;
+        }
+
+        public async Task<List<EntrantEducationProgram>> entrantDeleteProgram(Guid id, ClaimsPrincipal user)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var deletingProgram = await _usefulGeneralService.getEntrantEducationProgramByProgramAndEntrantId(id, new Guid(userId));
+            var entrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(new Guid(userId));
+            var entrantProgramsWithoutDeletingProgram = entrantPrograms.Where(el => el.Id != id).OrderBy(el => el.priority).ToList();
+            for(int i =0; i <entrantProgramsWithoutDeletingProgram.Count(); i++)
+            {
+                entrantProgramsWithoutDeletingProgram[i].priority = i+1;
+            }
+            _context.EntrantPrograms.Remove(deletingProgram);
+            await _context.SaveChangesAsync();
+            
+            return entrantProgramsWithoutDeletingProgram;
+        }
+
         public async Task AddDocTypes(EducationDocumentTypeModel add)
         {
             _context.EducationDocumentTypeModels.Add(add);
@@ -127,6 +185,11 @@ namespace General.Services.ServisesImplementations
                 }
             };
 
-        } 
+        }
+
+        public async Task TestSendMessage()
+        {
+            await _usefulGeneralService.TestSendMessage("danilddanil222@gmail.com", "NewTEST");
+        }
     }
 }

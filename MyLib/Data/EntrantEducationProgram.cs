@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MyLib.enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,5 +14,6 @@ namespace MyLib.Data
         public Guid entrantId { get; set; }
         public Guid? managerId { get; set; }
         public int priority { get; set; }
+        public EntranceStatus EntranceStatus { get; set; }
     }
 }

@@ -5,9 +5,12 @@ using MyLib.Data;
 using MyLib.Data.Short;
 using MyLib.Exceptions;
 using System.Net.Http.Headers;
-using System.Net.Http;
-using System.Text.Json;
 
+using System.Text.Json;
+using RabbitMQ.Client;
+using System.Text;
+
+using MyLib;
 namespace General.Services.ServisesImplementations
 {
     public class UsefulGeneralServiceImpl : IUsefulGeneralService
@@ -62,7 +65,25 @@ namespace General.Services.ServisesImplementations
             var entrantPrograms = await _context.EntrantPrograms.Where(el => el.entrantId == entrantId).Include(el => el.Program).ToListAsync();
             return entrantPrograms;
         }
+        public async Task<EntrantEducationProgram> getEntrantEducationProgramByProgramAndEntrantId(Guid programId, Guid entrantId)
+        {
+            var entrantProgram = await _context.EntrantPrograms.Include(el => el.Program).FirstOrDefaultAsync(el => el.Id == programId && el.entrantId == entrantId);
+            if(entrantProgram == null)
+            {
+                throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.KEY_NOT_FOUND);
+            }
+            return entrantProgram;
+        }
 
+        public async Task<EntrantEducationProgram> getEntrantEducationProgramById(Guid programId)
+        {
+            var entrantProgram = await _context.EntrantPrograms.Include(el => el.Program).FirstOrDefaultAsync(el => el.Id == programId);
+            if (entrantProgram == null)
+            {
+                throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.KEY_NOT_FOUND);
+            }
+            return entrantProgram;
+        }
         public async Task<Guid?> getEdDocId(string? token)
         {
             //try
@@ -91,6 +112,29 @@ namespace General.Services.ServisesImplementations
             //{
             //    return null;
             //}
+        }
+
+
+        public async Task TestSendMessage(string toEmail, string bodyText)
+        {
+            var factory = new ConnectionFactory { HostName = "localhost" };
+            using var connection = await factory.CreateConnectionAsync();
+            using var channel = await connection.CreateChannelAsync();
+
+            await channel.QueueDeclareAsync(queue: "EmailSender", durable: false, exclusive: false, autoDelete: false,
+                arguments: null);
+            
+            var MessageRabbitMQ = new MessageRabbitMQ
+            {
+                to = toEmail,
+                body = bodyText
+
+            };
+            var jsonString = JsonSerializer.Serialize(MessageRabbitMQ);
+            var body = Encoding.UTF8.GetBytes(jsonString);
+
+
+            await channel.BasicPublishAsync(exchange: string.Empty, routingKey: "EmailSender", body: body);
         }
     }
 }
