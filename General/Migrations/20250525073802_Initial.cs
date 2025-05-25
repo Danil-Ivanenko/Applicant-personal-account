@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace General.Migrations
 {
     /// <inheritdoc />
-    public partial class initial : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -26,7 +26,7 @@ namespace General.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "FacultyModel",
+                name: "Faculties",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -35,7 +35,7 @@ namespace General.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_FacultyModel", x => x.Id);
+                    table.PrimaryKey("PK_Faculties", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -81,9 +81,9 @@ namespace General.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_EducationProgramModels_FacultyModel_FacultyId",
+                        name: "FK_EducationProgramModels_Faculties_FacultyId",
                         column: x => x.FacultyId,
-                        principalTable: "FacultyModel",
+                        principalTable: "Faculties",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -120,7 +120,8 @@ namespace General.Migrations
                     ProgramId = table.Column<Guid>(type: "uuid", nullable: false),
                     entrantId = table.Column<Guid>(type: "uuid", nullable: false),
                     managerId = table.Column<Guid>(type: "uuid", nullable: true),
-                    priority = table.Column<int>(type: "integer", nullable: false)
+                    priority = table.Column<int>(type: "integer", nullable: false),
+                    EntranceStatus = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -178,7 +179,7 @@ namespace General.Migrations
                 name: "EducationLevelModels");
 
             migrationBuilder.DropTable(
-                name: "FacultyModel");
+                name: "Faculties");
         }
     }
 }

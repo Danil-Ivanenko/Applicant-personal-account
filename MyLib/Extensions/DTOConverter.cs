@@ -31,7 +31,7 @@ namespace MyLib.Extensions
                 Name = profile.Name,
                 Email = profile.Email,
                 IsMain = profile.IsMain,
-                Faculty =  profile.Faculty
+                FacultyId =  profile.FacultyId
             };
         }
     }

@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace General.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20250516172356_initial")]
-    partial class initial
+    [Migration("20250525073802_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -125,6 +125,9 @@ namespace General.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("EntranceStatus")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("ProgramId")
                         .HasColumnType("uuid");
 
@@ -159,7 +162,7 @@ namespace General.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("FacultyModel");
+                    b.ToTable("Faculties", (string)null);
                 });
 
             modelBuilder.Entity("EducationDocumentTypeModelEducationLevelModel", b =>

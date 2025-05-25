@@ -14,6 +14,6 @@ namespace MyLib.DTO
         public string Name { get; set; }
         public string Email { get; set; }
         public bool IsMain { get; set; }
-        public FacultyModel? Faculty { get; set; }
+        public Guid? FacultyId { get; set; }
     }
 }

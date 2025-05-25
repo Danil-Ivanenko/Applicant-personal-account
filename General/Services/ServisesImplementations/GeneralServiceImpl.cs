@@ -143,6 +143,12 @@ namespace General.Services.ServisesImplementations
             return edDocType;
         }
 
+        public async Task<bool> checkFaculty(Guid id)
+        {
+            var isExist = await _usefulGeneralService.checkFacultyIfExist(id);
+            return isExist;
+        }
+
         public async Task<ProgramPagedListModel> getPrograms( Guid? facultyId, int? educationLevelId,  string? educationForm,  string? language,  string? code, int page =1,
                 int pageSize= 5)
         {
@@ -214,8 +220,26 @@ namespace General.Services.ServisesImplementations
             await _context.SaveChangesAsync();
             return entrantProgram;
         }
-        
+        public async Task<bool> amIManagerOfStudent(Guid id, ClaimsPrincipal user)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var program = await _context.EntrantPrograms.FirstOrDefaultAsync(el => el.entrantId == id && el.managerId == new Guid(userId) );
+            if (program != null) { return true; }
+            return false;
+        }
 
+        public async Task DeleteManagerMention(Guid id)
+        {
+            var programsWithThisManager = await _context.EntrantPrograms
+            .Where(el => el.managerId == id)
+            .ToListAsync(); 
+
+            foreach (var program in programsWithThisManager)
+            {
+                program.managerId = null; 
+            }
+            await _context.SaveChangesAsync();
+        }
         public async Task TestSendMessage()
         {
             await _usefulGeneralService.TestSendMessage("danilddanil222@gmail.com", "NewTEST");
@@ -226,7 +250,7 @@ namespace General.Services.ServisesImplementations
             var programs = await _usefulGeneralService.getEntrantEducationPrograms(entrantId);
             return programs;
         }
-
+ 
 
         public async Task<EntrancePagedListModel> getEntranceRequests(ClaimsPrincipal user, Guid? educationProgramId, List<Guid>? facultyIds , EntranceStatus? entranceStatus, bool? hasNoManager, bool? iAmManager, int page,
         int pageSize)

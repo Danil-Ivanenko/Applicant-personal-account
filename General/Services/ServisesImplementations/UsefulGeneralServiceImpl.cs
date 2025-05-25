@@ -45,7 +45,15 @@ namespace General.Services.ServisesImplementations
             }
             return false;
         }
-
+        public async Task<bool> checkFacultyIfExist(Guid id)
+        {
+            var faculty = await _context.Faculties.FirstOrDefaultAsync(el => el.Id == id);
+            if (faculty != null)
+            {
+                return true;
+            }
+            return false;
+        }
 
         public async Task<EducationProgramModel> getProgram(Guid id)
         {

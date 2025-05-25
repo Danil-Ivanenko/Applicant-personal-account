@@ -159,7 +159,7 @@ namespace General.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("FacultyModel");
+                    b.ToTable("Faculties", (string)null);
                 });
 
             modelBuilder.Entity("EducationDocumentTypeModelEducationLevelModel", b =>

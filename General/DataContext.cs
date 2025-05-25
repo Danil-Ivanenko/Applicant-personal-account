@@ -10,7 +10,7 @@ namespace General
         public DbSet<EducationProgramModel> EducationProgramModels { get; set; }
         public DbSet<EducationDocumentTypeModel> EducationDocumentTypeModels { get; set; }
         public DbSet<EducationLevelModel> EducationLevelModels { get; set; }
-        
+        public DbSet<FacultyModel> Faculties { get; set; }
         public DataContext(DbContextOptions options) : base(options) { }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -26,6 +26,8 @@ namespace General
 
             //modelBuilder.Entity<EducationDocumentTypeModel>().HasKey(e => e.Id);
             //modelBuilder.Entity<EducationDocumentTypeModel>().ToTable("EducationDocumentTypeModels");
+            modelBuilder.Entity<FacultyModel>().HasKey(x => x.Id);
+            modelBuilder.Entity<FacultyModel>().ToTable("Faculties");
 
             modelBuilder.Entity<EducationDocumentTypeModel>()
             .HasOne(ed => ed.EducationLevel)

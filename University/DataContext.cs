@@ -9,7 +9,7 @@ namespace University
 
         public DbSet<RefreshTokenDB> RefreshTokens { get; set; }
         public DbSet<EntrantDB> Entrants { get; set; }
-        public DbSet<FacultyModel> Faculties { get; set; }
+        
         public DbSet<ManagerProfileDB> Managers { get; set; }
         public DbSet<AdminDB> Admins { get; set; }
         public DbSet<BlacklistTokenDB> BlacklistTokens { get; set; }
@@ -27,8 +27,7 @@ namespace University
             modelBuilder.Entity<EntrantDB>().HasKey(x => x.Id);
             modelBuilder.Entity<EntrantDB>().ToTable("Entrants");
 
-            modelBuilder.Entity<FacultyModel>().HasKey(x => x.Id);
-            modelBuilder.Entity<FacultyModel>().ToTable("Faculties");
+
 
             modelBuilder.Entity<ManagerProfileDB>().HasKey(x => x.Id);
             modelBuilder.Entity<ManagerProfileDB>().ToTable("Managers");

@@ -25,6 +25,20 @@ public class GeneralController : ControllerBase
     {
         return Ok(await _generalService.checkEdDocType(id));
     }
+
+    [HttpGet("check-faculty/{id}")]
+    public async Task<IActionResult> checkFaculty([FromRoute] Guid id)
+    {
+        return Ok(await _generalService.checkFaculty(id));
+    }
+
+    [HttpGet("check-manager-entrant-pair/{id}")]
+    public async Task<IActionResult> checkManagerEntrantPair([FromRoute] Guid id)
+    {
+        return Ok(await _generalService.amIManagerOfStudent(id, User));
+    }
+
+
     [HttpPut("entrant-add-program/{id}")]
     public async Task<IActionResult> entrantAddProgram([FromRoute] Guid id)
     {
@@ -42,6 +56,12 @@ public class GeneralController : ControllerBase
     public async Task<IActionResult> testrabbitMq()
     {
         await _generalService.TestSendMessage();
+        return Ok();
+    }
+    [HttpDelete("delete-manager-mentoin/{id}")]
+    public async Task<IActionResult> deleteManager([FromRoute] Guid id)
+    {
+        await _generalService.DeleteManagerMention(id);
         return Ok();
     }
 }

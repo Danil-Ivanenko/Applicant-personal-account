@@ -22,7 +22,7 @@ namespace University.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("University.Data.AdminDB", b =>
+            modelBuilder.Entity("MyLib.Data.AdminDB", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -33,7 +33,7 @@ namespace University.Migrations
                     b.ToTable("Admins", (string)null);
                 });
 
-            modelBuilder.Entity("University.Data.BlacklistTokenDB", b =>
+            modelBuilder.Entity("MyLib.Data.BlacklistTokenDB", b =>
                 {
                     b.Property<string>("Token")
                         .HasColumnType("text");
@@ -43,7 +43,7 @@ namespace University.Migrations
                     b.ToTable("blacklistTokens", (string)null);
                 });
 
-            modelBuilder.Entity("University.Data.EntrantDB", b =>
+            modelBuilder.Entity("MyLib.Data.EntrantDB", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -85,25 +85,7 @@ namespace University.Migrations
                     b.ToTable("Entrants", (string)null);
                 });
 
-            modelBuilder.Entity("University.Data.FacultyModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreateTime")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Faculties", (string)null);
-                });
-
-            modelBuilder.Entity("University.Data.ManagerProfileDB", b =>
+            modelBuilder.Entity("MyLib.Data.ManagerProfileDB", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -129,12 +111,10 @@ namespace University.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FacultyId");
-
                     b.ToTable("Managers", (string)null);
                 });
 
-            modelBuilder.Entity("University.Data.RefreshTokenDB", b =>
+            modelBuilder.Entity("MyLib.Data.RefreshTokenDB", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -150,15 +130,6 @@ namespace University.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("refreshTokens", (string)null);
-                });
-
-            modelBuilder.Entity("University.Data.ManagerProfileDB", b =>
-                {
-                    b.HasOne("University.Data.FacultyModel", "Faculty")
-                        .WithMany()
-                        .HasForeignKey("FacultyId");
-
-                    b.Navigation("Faculty");
                 });
 #pragma warning restore 612, 618
         }

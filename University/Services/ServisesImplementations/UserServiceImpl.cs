@@ -12,6 +12,8 @@ using static System.Net.WebRequestMethods;
 using Auth.Services;
 using MyLib.Exceptions;
 using MyLib.Constants;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace University.Services.ServisesImplementations
 {
@@ -215,6 +217,7 @@ namespace University.Services.ServisesImplementations
 
 
             var foundEntrant = await _usefulAuthService.getEntrantById(userId);
+            await _usefulAuthService.CheckManagerStudentPair(userId, token);
 
             if (changes.Name != null) { foundEntrant.Name = changes.Name; }
             if (changes.Email != null) { await _usefulAuthService.CheckEmailIfUsed(changes.Email);  foundEntrant.Email = changes.Email; }
@@ -229,8 +232,76 @@ namespace University.Services.ServisesImplementations
                 await _usefulAuthService.getPassportId(null, token)));
         }
 
+        public async  Task<List<ManagerProfileDTO>> GetManagers(bool? onlyMainManagers)
+        {
+            IQueryable<ManagerProfileDB> query = _context.Managers;
+            if(onlyMainManagers !=null)
+            {
+                if(onlyMainManagers == true)
+                {
+                    query = query.Where(el => el.IsMain == true);
+                }
+                else
+                {
+                    query = query.Where(el => el.IsMain == false);
+                }
+            }
 
+            List<ManagerProfileDB> managerProfiles = await query.ToListAsync();
+            List<ManagerProfileDTO> managerProfileDTOs = managerProfiles.Select(el => el.ToManagerProfileDTO()).ToList();
+            return managerProfileDTOs;
 
+        }
 
-    }
+        public async Task<ManagerProfileDTO> AdminCreateManager( AdminCreateManagerDTO create)
+        {
+            await _usefulAuthService.CheckEmailIfUsed(create.Email);
+            ManagerProfileDB newManager = new ManagerProfileDB
+            {
+                Id = Guid.NewGuid(),
+                Name = create.Name,
+                Email = create.Email,
+                Password = _hasherService.HashPassword(create.Password),
+                IsMain = create.IsMain
+            };
+            if(create.FacultyId != null)
+            {
+                await _usefulAuthService.CheckFacultyId((Guid)create.FacultyId);
+                newManager.FacultyId = create.FacultyId;
+            }
+            await _context.Managers.AddAsync(newManager);
+
+            await _context.SaveChangesAsync();
+            return newManager.ToManagerProfileDTO();
+        }
+
+        public  async Task<ManagerProfileDTO> AdminChangeManager(Guid id, AdminChangeManagerDTO change)
+        {
+            var manager = await _usefulAuthService.getManagerProfile(id);
+            if (change.Name != null) { manager.Name = change.Name; }
+            if (change.Email != null) { await _usefulAuthService.CheckEmailIfUsed(change.Email); manager.Email = change.Email; }
+            if (change.Password != null) { manager.Password = _hasherService.HashPassword(change.Password); }
+            if (change.IsMain != null) { manager.IsMain = (bool)change.IsMain; }
+            if (change.FacultyId != null)
+            {
+                await _usefulAuthService.CheckFacultyId((Guid)change.FacultyId);
+                manager.FacultyId = change.FacultyId;
+            }
+            else
+            {
+                manager.FacultyId = change.FacultyId;
+            }
+
+            await _context.SaveChangesAsync();
+            return manager.ToManagerProfileDTO();
+        }
+
+        public async Task DeleteManager(Guid id, string token)
+        {
+            var manager = await _usefulAuthService.getManagerProfile(id);
+            await _usefulAuthService.DeleteManagerMentions(id, token);
+            _context.Managers.Remove(manager);
+            await _context.SaveChangesAsync();
+        }
+}
 }

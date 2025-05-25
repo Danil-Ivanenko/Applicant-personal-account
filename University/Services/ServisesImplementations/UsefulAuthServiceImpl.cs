@@ -114,5 +114,81 @@ namespace Auth.Services.ServisesImplementations
                 return null; 
             }
         }
+
+        public async Task CheckFacultyId(Guid id)
+        {
+            try
+            {
+                using (var request = new HttpRequestMessage(HttpMethod.Get,
+                $"https://localhost:7035/General/check-faculty/{id}"))
+                {
+
+
+                    var response = await _httpClient.SendAsync(request);
+
+                    string responseBody = await response.Content.ReadAsStringAsync();
+                    bool data = JsonSerializer.Deserialize<bool>(responseBody, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    if (!data)
+                    {
+                        throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.KEY_NOT_FOUND);
+                    }
+                }
+            }
+            catch
+            {
+                throw new CredentialsException(ErrorTitles.SERVER_ERROR, ErrorTitles.SERVER_ERROR);
+            }
+        }
+
+
+        public async Task CheckManagerStudentPair(Guid id, string? token)
+        {
+            try
+            {
+                using (var request = new HttpRequestMessage(HttpMethod.Get,
+                $"https://localhost:7035/General/check-manager-entrant-pair/{id}"))
+                {
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    var response = await _httpClient.SendAsync(request);
+
+                    string responseBody = await response.Content.ReadAsStringAsync();
+                    bool data = JsonSerializer.Deserialize<bool>(responseBody, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    if (!data)
+                    {
+                        throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_THE_MANAGER_OF_THIS_STUDENT);
+                    }
+                }
+            }
+            catch
+            {
+                throw new CredentialsException(ErrorTitles.SERVER_ERROR, ErrorTitles.SERVER_ERROR);
+            }
+        }
+
+        public async Task DeleteManagerMentions(Guid id, string? token)
+        {
+            try
+            {
+                using (var request = new HttpRequestMessage(HttpMethod.Get,
+                $"https://localhost:7035/General/delete-manager-mentoin/{id}"))
+                {
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                    var response = await _httpClient.SendAsync(request);
+                    string responseBody = await response.Content.ReadAsStringAsync();
+                }
+            }
+            catch
+            {
+                throw new CredentialsException(ErrorTitles.SERVER_ERROR, ErrorTitles.SERVER_ERROR);
+            }
+        }
+
     }
 }
