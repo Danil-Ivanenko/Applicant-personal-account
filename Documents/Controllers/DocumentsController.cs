@@ -17,68 +17,82 @@ public class DocumentsController : ControllerBase
     {
         _documentsService = documentsService;
     }
+    
     [HttpPost("entrant-create-passport")]
+    [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantCreatePassport(CreatePassportDTO passport)
     {
         return Ok(await _documentsService.EntrantCreatePassport(passport, User));
     }
+   
     [HttpPut("entrant-change-passport")]
+    [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantChangePassport(PassportChangeDTO changes)
     {
         return Ok(await _documentsService.EntrantChangePassport(changes, User));
     }
 
     [HttpGet("entrant-get-passport")]
+    [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantGetHisPassport()
     {
         return Ok(await _documentsService.EntrantGetHisPassport( User));
     }
     [HttpPost("entrant-create-education-doc")]
+    [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantCreateEducationDoc(CreateEducationDocument doc)
     {
         return Ok(await _documentsService.EntrantCreateEducationDoc(doc, User));
     }
     [HttpPut("entrant-change-education-doc")]
+    [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantChangeEducationDoc(ChangeEducationDocument changes)
     {
         return Ok(await _documentsService.EntrantChangeEducationDoc(changes, User));
     }
     [HttpGet("entrant-get-education-doc")]
+    [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantGetHisEducationDoc()
     {
         return Ok(await _documentsService.EntrantGetHisEducationDoc(User));
     }
 
     [HttpGet("manager-get-education-doc/{id}")]
+    [Authorize(Roles = "Manager,MainManager,Admin")]
     public async Task<IActionResult> ManagerGetEducationDocument([FromRoute] Guid id)
     {
         return Ok(await _documentsService.ManagerGetEducationDocument(id));
     }
 
     [HttpGet("manager-get-passport/{id}")]
+    [Authorize(Roles = "Manager,MainManager,Admin")]
     public async Task<IActionResult> ManagerGetPassport([FromRoute] Guid id)
     {
         return Ok(await _documentsService.ManagerGetPassport(id));
     }
 
     [HttpPut("manager-change-passport/{id}")]
+    [Authorize(Roles = "Manager,MainManager,Admin")] 
     public async Task<IActionResult> EntrantChangePassport(PassportChangeDTO changes, [FromRoute] Guid id)
     {
         return Ok(await _documentsService.ManagerChangePassport(changes, id));
     }
 
     [HttpPut("manager-change-education-doc/{id}")]
+    [Authorize(Roles = "Manager,MainManager,Admin")]
     public async Task<IActionResult> ManagerChangeEducationDoc(ChangeEducationDocument changes, [FromRoute] Guid id)
     {
         return Ok(await _documentsService.ManagerChangeEducationDoc(changes, id));
     }
 
     [HttpPost("entrant-add-file")]
+    [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantAddFile(IFormFile uploadedFile, ScanType scanType)
     {
         return Ok(await _documentsService.EntrantAddFile(uploadedFile, scanType, User));
     }
     [HttpDelete("entrant-delete-file")]
+    [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantDeleteFile(ScanType scanType)
     {
         await _documentsService.EntrantDeleteFile(scanType, User);
@@ -86,15 +100,34 @@ public class DocumentsController : ControllerBase
     }
 
     [HttpGet("entrant-get-file")]
-    public async Task<IActionResult> EntrantGetFile(ScanType scanType)
+    [Authorize(Roles = "Entrant")]
+    public async Task<IActionResult> EntrantGetFile(ScanType scanType, returnedFile returnedFile)
     {
-        return Ok(await _documentsService.EntrantGetFile(scanType, User));
+        var (content, contentType, fileName) = await _documentsService.EntrantGetFile(scanType, User);
+        if (returnedFile == returnedFile.download)
+        {
+            return Ok(File(content, contentType, fileName));
+        }
+        else
+        {
+            return Ok(File(content, contentType));
+        }
     }
 
     [HttpGet("manager-get-file/{id}")]
-    public async Task<IActionResult> GetFile(Guid id)
+    [Authorize(Roles = "Manager,MainManager,Admin")]
+    public async Task<IActionResult> GetFile(Guid id, returnedFile returnedFile)
     {
-        return Ok(await _documentsService.GetFile(id));
+        var (content, contentType, fileName) = await _documentsService.GetFile(id);
+        if (returnedFile == returnedFile.download)
+        {
+            return Ok(File(content, contentType, fileName) );
+        }
+        else
+        {
+            return Ok(File(content, contentType));
+        }
+
     }
 
     

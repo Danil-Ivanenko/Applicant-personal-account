@@ -85,7 +85,7 @@ namespace General.Services.ServisesImplementations
 
         public async Task<EntrantEducationProgram> getEntrantEducationProgramById(Guid programId)
         {
-            var entrantProgram = await _context.EntrantPrograms.Include(el => el.Program).FirstOrDefaultAsync(el => el.Id == programId);
+            var entrantProgram = await _context.EntrantPrograms.Include(el => el.Program).ThenInclude(e => e.Faculty).FirstOrDefaultAsync(el => el.Id == programId);
             if (entrantProgram == null)
             {
                 throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.KEY_NOT_FOUND);

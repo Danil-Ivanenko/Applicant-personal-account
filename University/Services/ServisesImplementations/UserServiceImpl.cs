@@ -171,7 +171,7 @@ namespace University.Services.ServisesImplementations
                 await _usefulAuthService.getPassportId(null, token)));
         }
 
-        public async Task<EntrantProfileDTO> GetMyEntntProfile(ClaimsPrincipal user, string token)
+        public async Task<EntrantProfileDTO> GetMyEntrantProfile(ClaimsPrincipal user, string token)
         {
             var entrantId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var foundEntrant = await _usefulAuthService.getEntrantById(new Guid(entrantId));
@@ -180,7 +180,7 @@ namespace University.Services.ServisesImplementations
                 await _usefulAuthService.getPassportId(null,token))); 
         }
 
-        public async Task<EntrantProfileDTO> ManagerGetEnrantProfile(Guid userId, string token) 
+        public async Task<EntrantProfileDTO> ManagerGetEntrantProfile(Guid userId, string token) 
         { 
             var foundEntrant = await _usefulAuthService.getEntrantById(userId);
             return (foundEntrant.ToEntrantProfileDTO(
@@ -210,17 +210,18 @@ namespace University.Services.ServisesImplementations
             return (foundManager.ToManagerProfileDTO());
         }
 
-        
 
-        public async Task<EntrantProfileDTO> ManagerChangeEnrantProfile(Guid userId, EntrantProfileChangeByManagerDTO changes, string token) //?
+
+        public async Task<EntrantProfileDTO> ManagerChangeEnrantProfile(ClaimsPrincipal user, Guid userId, EntrantProfileChangeByManagerDTO changes, string token) //?
         {
 
 
             var foundEntrant = await _usefulAuthService.getEntrantById(userId);
-            await _usefulAuthService.CheckManagerStudentPair(userId, token);
+            if (!user.IsInRole("MainManager") && !user.IsInRole("Admin"))
+            { await _usefulAuthService.CheckManagerStudentPair(userId, token); }
 
             if (changes.Name != null) { foundEntrant.Name = changes.Name; }
-            if (changes.Email != null) { await _usefulAuthService.CheckEmailIfUsed(changes.Email);  foundEntrant.Email = changes.Email; }
+            if (changes.Email != null) { await _usefulAuthService.CheckEmailIfUsed(changes.Email); foundEntrant.Email = changes.Email; }
             if (changes.BirthDate != null) { foundEntrant.BirthDate = (DateOnly)changes.BirthDate; }
             if (changes.Gender != null) { foundEntrant.Gender = (bool)changes.Gender; }
             if (changes.Citizenship != null) { foundEntrant.Citizenship = (MyLib.enums.Citizenship)changes.Citizenship; }

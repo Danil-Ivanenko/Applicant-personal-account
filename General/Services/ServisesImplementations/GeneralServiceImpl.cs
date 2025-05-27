@@ -192,11 +192,14 @@ namespace General.Services.ServisesImplementations
             };
 
         }
-        public async Task<EntrantEducationProgram> managerGetEntrance(Guid programId, ClaimsPrincipal user)
+        public async Task<EntrantEducationProgram> managerTakeEntrance(Guid programId, ClaimsPrincipal user) //? проверка на одинкаковые факлубтеты и Главного менеджера.
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var entrantProgram = await _usefulGeneralService.getEntrantEducationProgramById(programId);
+            //var manager = await _usefulGeneralService.get
             if (entrantProgram.managerId != null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.ENTRANCE_ALREADY_HAS_MANAGER); }
+
+            //if(entrantProgram.Program.Faculty.Id ==  )
             entrantProgram.managerId = new Guid(userId);
             await _context.SaveChangesAsync();
             return entrantProgram;

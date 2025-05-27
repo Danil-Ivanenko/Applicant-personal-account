@@ -25,7 +25,7 @@ namespace General.Services
         public Task AddDocTypes(EducationDocumentTypeModel add);
         public Task<List<EntrantEducationProgram>> entrantChangeProgramPriority(Guid id, [Range(1, int.MaxValue)] int newPriority, ClaimsPrincipal user);
         public Task<List<EntrantEducationProgram>> entrantDeleteProgram(Guid id, ClaimsPrincipal user);
-        public Task<EntrantEducationProgram> managerGetEntrance(Guid programId, ClaimsPrincipal user);
+        public Task<EntrantEducationProgram> managerTakeEntrance(Guid programId, ClaimsPrincipal user);
         public Task<List<EntrantEducationProgram>> getEntrantPrograms(Guid entrantId);
         public Task<EntrantEducationProgram> managerRejectEntrance(Guid programId, ClaimsPrincipal user);
         public Task<EntrantEducationProgram> managerChangeEntranceStatus(Guid programId, EntranceStatus newEntranceStatus, ClaimsPrincipal user);
