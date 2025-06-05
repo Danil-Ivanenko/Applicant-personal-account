@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace General.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20250525073802_Initial")]
-    partial class Initial
+    [Migration("20250602110226_progresDeleted")]
+    partial class progresDeleted
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -66,10 +66,7 @@ namespace General.Migrations
             modelBuilder.Entity("MyLib.Data.EducationLevelModel", b =>
                 {
                     b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -163,6 +160,41 @@ namespace General.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Faculties", (string)null);
+                });
+
+            modelBuilder.Entity("MyLib.Data.ImportData", b =>
+                {
+                    b.Property<int>("importType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("importType");
+
+                    b.ToTable("ImportStatuses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            importType = 0,
+                            status = 0
+                        },
+                        new
+                        {
+                            importType = 1,
+                            status = 0
+                        },
+                        new
+                        {
+                            importType = 2,
+                            status = 0
+                        },
+                        new
+                        {
+                            importType = 3,
+                            status = 0
+                        });
                 });
 
             modelBuilder.Entity("EducationDocumentTypeModelEducationLevelModel", b =>

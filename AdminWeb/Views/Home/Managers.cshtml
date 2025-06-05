@@ -1,0 +1,122 @@
+﻿@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@{
+    ViewData["Managers"] = "Managers";
+    var ApiAuthBaseUrl = Configuration["ApiAuthBaseUrl"];
+    var ApiImportBaseUrl = Configuration["ApiImportBaseUrl"];
+}
+<div class="row">
+    <div class="col">
+        <label>Имя менеджера</label>
+        <input type="text" id="newManagerNameInput" >
+    </div>
+
+    <div class="col">
+        <label> Почта менеджера</label>
+        <input type="email" id="newManagerEmailInput">
+    </div>
+
+    <div class="col">
+        <label>Главный менеджер?</label>
+        <select id="newManagerIsMainInput" >
+            <option value=true>Да</option>
+            <option value=false>Нет</option>
+        </select>
+    </div>
+
+    <div class="col">
+        <label> Факультет</label>
+        <select id="newManagerFaculetInput">
+            <option value=null></option>
+        </select>
+    </div>
+
+    <div class="col-new-password">
+        <label >Пароль</label>
+        <input type="text" id="newManagerPassword">
+    </div>
+
+    <div class="col">
+        <button id="saveNewManagerButton"> Добавить </button>
+    </div>
+
+
+    <hr>
+</div>
+
+
+<div class="content-up">
+</div>
+<style>
+    .row {
+        display: flex;
+        gap: 25px;
+       
+    }
+
+    .col , .col-new-password {
+        display: flex;
+        flex-direction: column;
+        width: 12vh;
+        overflow-x: auto;
+    }
+
+
+
+</style>
+
+
+
+<template>
+<div class="Managers" style="width: 100% ;">
+
+    <div class="row">
+        <div class="col">
+            <label >Имя менеджера</label>
+            <p class="managerName">  ИМЯ	  </p>
+            <input type="text" class="managerNameInput" style="display: none;">
+        </div>
+
+        <div class="col">
+            <label > Почта менеджера</label>
+                <p class="managerEmail">  	  </p>
+                <input type="email" class="managerEmailInput" style="display: none;">
+        </div>
+
+        <div class="col">
+            <label>Главный менеджер?</label>
+                <p class="managerIsMain">  	  </p>
+                <select class="managerIsMainInput" style="display: none;">
+                <option value=true>Да</option>
+                <option value=false>Нет</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label > Факультет</label>
+            <p class="managerFacultyId">  	  </p>
+        </div>
+
+            <div class="col-new-password" style="display: none">
+            <label for="newManagerPassword">Новый пароль</label>
+            <input type="text" class="newManagerPassword" >
+        </div> 
+
+        <div class="col">
+            <button class="editButton"> Изменить </button>
+            <button class="saveButton" style="display: none;">Сохранить</button>
+            <button class="deleteButton"> Удалить </button>
+        </div>
+
+
+
+    </div>
+    <hr>
+</div>
+</template>
+<script>
+    const ApiAuthBaseUrl = '@ApiAuthBaseUrl';
+    const ApiImportBaseUrl = '@ApiImportBaseUrl';
+</script>
+<script src="~/js/Managers.js" asp-append-version="true"></script>
+

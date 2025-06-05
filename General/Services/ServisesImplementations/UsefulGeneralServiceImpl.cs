@@ -11,6 +11,7 @@ using RabbitMQ.Client;
 using System.Text;
 
 using MyLib;
+using MyLib.DTO;
 namespace General.Services.ServisesImplementations
 {
     public class UsefulGeneralServiceImpl : IUsefulGeneralService
@@ -121,7 +122,30 @@ namespace General.Services.ServisesImplementations
             //    return null;
             //}
         }
+        public async Task<Guid?> getManagerFaculyId(string? token)
+        {
 
+            using (var request = new HttpRequestMessage(HttpMethod.Get,
+                     "https://localhost:7169/user/my-manager-profile"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                ManagerProfileDTO? data = JsonSerializer.Deserialize<ManagerProfileDTO>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (data == null)
+                {
+                    return null;
+                }
+                return data.FacultyId;
+            }
+
+        }
 
         public async Task TestSendMessage(string toEmail, string bodyText)
         {
@@ -143,6 +167,108 @@ namespace General.Services.ServisesImplementations
 
 
             await channel.BasicPublishAsync(exchange: string.Empty, routingKey: "EmailSender", body: body);
+        }
+
+        public async Task<List<EducationLevelDTO>> getEducationLevelsFromDic()
+        {
+   
+            using (var request = new HttpRequestMessage(HttpMethod.Get,
+                     "https://1c-mockup.kreosoft.space/api/dictionary/education_levels"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "c3R1ZGVudDpueTZnUW55bjRlY2JCclA5bDFGeg==");
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                List<EducationLevelDTO>? data = JsonSerializer.Deserialize<List<EducationLevelDTO>>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (data == null)
+                {
+                    throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_CREDENTIALS);
+                }
+                return data;
+            }
+
+        }
+
+
+        public async Task<List<EducationDocumentTypeModelDTO>> getDocTypesFromDic()
+        {
+
+            using (var request = new HttpRequestMessage(HttpMethod.Get,
+                     "https://1c-mockup.kreosoft.space/api/dictionary/document_types"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "c3R1ZGVudDpueTZnUW55bjRlY2JCclA5bDFGeg==");
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                List<EducationDocumentTypeModelDTO>? data = JsonSerializer.Deserialize<List<EducationDocumentTypeModelDTO>>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (data == null)
+                {
+                    throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_CREDENTIALS);
+                }
+                return data;
+            }
+
+        }
+
+        public async Task<List<FacultyModel>> getFacultiesFromDic()
+        {
+
+            using (var request = new HttpRequestMessage(HttpMethod.Get,
+                     "https://1c-mockup.kreosoft.space/api/dictionary/faculties"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "c3R1ZGVudDpueTZnUW55bjRlY2JCclA5bDFGeg==");
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                List<FacultyModel>? data = JsonSerializer.Deserialize<List<FacultyModel>>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (data == null)
+                {
+                    throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_CREDENTIALS);
+                }
+                return data;
+            }
+
+        }
+
+
+        public async Task<ProgramPagedListModel> getProgramsFromDic()
+        {
+
+            using (var request = new HttpRequestMessage(HttpMethod.Get,
+                     "https://1c-mockup.kreosoft.space/api/dictionary/programs?page=1&size=1000000000"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "c3R1ZGVudDpueTZnUW55bjRlY2JCclA5bDFGeg==");
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                ProgramPagedListModel? data = JsonSerializer.Deserialize<ProgramPagedListModel>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (data == null)
+                {
+                    throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_CREDENTIALS);
+                }
+                return data;
+            }
+
         }
     }
 }

@@ -18,8 +18,8 @@ namespace Documents.Services
         public Task<EducationDocumentDBShort> EntrantGetHisEducationDoc(ClaimsPrincipal user);
         public  Task<EducationDocumentDBShort> ManagerGetEducationDocument(Guid userId);
         public Task<PassportDB> ManagerGetPassport(Guid userId);
-        public Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId);
-        public Task<EducationDocumentDBShort> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId);
+        public Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId, ClaimsPrincipal user, string token);
+        public Task<EducationDocumentDBShort> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId, ClaimsPrincipal user, string token);
         public Task<Guid> EntrantAddFile(IFormFile uploadedFile, ScanType scanType, ClaimsPrincipal user);
         public  Task EntrantDeleteFile(ScanType scanType, ClaimsPrincipal user);
         public  Task<(byte[]? Content, string ContentType, string FileName)> EntrantGetFile(ScanType scanType, ClaimsPrincipal user);

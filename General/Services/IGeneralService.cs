@@ -25,7 +25,7 @@ namespace General.Services
         public Task AddDocTypes(EducationDocumentTypeModel add);
         public Task<List<EntrantEducationProgram>> entrantChangeProgramPriority(Guid id, [Range(1, int.MaxValue)] int newPriority, ClaimsPrincipal user);
         public Task<List<EntrantEducationProgram>> entrantDeleteProgram(Guid id, ClaimsPrincipal user);
-        public Task<EntrantEducationProgram> managerTakeEntrance(Guid programId, ClaimsPrincipal user);
+        public Task<EntrantEducationProgram> managerTakeEntrance(Guid programId, ClaimsPrincipal user, string token);
         public Task<List<EntrantEducationProgram>> getEntrantPrograms(Guid entrantId);
         public Task<EntrantEducationProgram> managerRejectEntrance(Guid programId, ClaimsPrincipal user);
         public Task<EntrantEducationProgram> managerChangeEntranceStatus(Guid programId, EntranceStatus newEntranceStatus, ClaimsPrincipal user);
@@ -40,8 +40,15 @@ namespace General.Services
             [Range(1, int.MaxValue)] int pageSize);
         public Task DeleteManagerMention(Guid id);
         public Task<bool> amIManagerOfStudent(Guid id, ClaimsPrincipal user);
-        public Task TestSendMessage();
 
+        public Task<ImportStatusDTO> getImportStatuses();
+
+        public Task<List<FacultyModel>> getFaculties();
+        public Task TestSendMessage();
+        public Task postEducationLevels();
+        public Task postDocTypes();
+        public Task postFaculties();
+        public Task postPrograms();
 
     }
 }

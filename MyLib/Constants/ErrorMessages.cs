@@ -35,5 +35,8 @@
         public const string ENTRANCE_ALREADY_HAS_MANAGER = "Entrance already has  manager";
         public const string YOU_ARE_NOT_THE_MANAGER_OF_THIS_ENTRANCE = "You are not the manager of this entrance";
         public const string YOU_ARE_NOT_THE_MANAGER_OF_THIS_STUDENT = "You are not the manager of this student";
+        public const string IMPORT_ED_LEVELS_FIRST = "import ed levels first";
+        public const string IMPORT_FACULTIES_FIRST = "import faculties first";
+        public const string YOU_ARE_NOT_MANAGER_OF_THIS_FACULTY = "you are not manager of this faculty";
     }
 }

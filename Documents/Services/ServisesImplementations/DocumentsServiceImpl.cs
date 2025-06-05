@@ -73,7 +73,7 @@ namespace Documents.Services.ServisesImplementations
             return (passport);
         }
 
-        public async Task<EducationDocumentDBShort> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user) //? поле справочника
+        public async Task<EducationDocumentDBShort> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user) 
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             if (await _usefulService.CheckEducationDocIfExisted(new Guid(userId)) == true)
@@ -115,8 +115,10 @@ namespace Documents.Services.ServisesImplementations
         }
         //Менеджер может просматривать данные(и фото) всех абитуриентов, но редактировать только тех абитуриентов, для которых он назначен менеджером. VVV
         //?
-        public async Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId)
+        public async Task<PassportDB> ManagerChangePassport(PassportChangeDTO changes, Guid entrantId, ClaimsPrincipal user, string token)
         {
+            if (!user.IsInRole("MainManager") && !user.IsInRole("Admin"))
+            { await _usefulService.CheckManagerStudentPair(entrantId, token); }
 
             var passport = await _usefulService.GetPassportByUserId(entrantId);
             if (changes.Number != null) { passport.Number = (int)changes.Number; }
@@ -127,8 +129,11 @@ namespace Documents.Services.ServisesImplementations
             return (passport);
         }
 
-        public async Task<EducationDocumentDBShort> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId)
+        public async Task<EducationDocumentDBShort> ManagerChangeEducationDoc(ChangeEducationDocument changes, Guid entrantId, ClaimsPrincipal user, string token)
         {
+            if (!user.IsInRole("MainManager") && !user.IsInRole("Admin"))
+            { await _usefulService.CheckManagerStudentPair(entrantId, token); }
+
             var educationDoc = await _usefulService.GetEducationDocByUserId(entrantId);
             await _usefulService.validEdDocType(changes.EducationDocumentId);
             educationDoc.EducationDocumentTypeModelId = changes.EducationDocumentId;

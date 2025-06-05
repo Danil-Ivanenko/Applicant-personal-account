@@ -1,0 +1,29 @@
+﻿@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@{
+    ViewData["Title"] = "Login";
+    var ApiAuthBaseUrl = Configuration["ApiAuthBaseUrl"];
+}
+
+
+    <div class="login-container">
+        <h1>Login</h1>
+        <h1 id="nowEmail"></h1>
+        <button id="logoutButton" style="display:none" > Выйти</button>
+        <form class="login-form" id="loginForm">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required><br><br>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required><br><br>
+
+        <button id="testID">Login</button> @* <button type="submit">Login</button> *@
+    </form>
+        @* <div id="message"></div> *@
+    </div>
+
+<script>
+    const ApiAuthBaseUrl = '@ApiAuthBaseUrl';
+</script>
+<script src="~/js/login.js" asp-append-version="true"></script>
+

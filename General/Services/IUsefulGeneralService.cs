@@ -1,5 +1,6 @@
 ﻿
 using MyLib.Data;
+using MyLib.DTO;
 
 namespace General.Services
 {
@@ -14,5 +15,11 @@ namespace General.Services
         public Task<EntrantEducationProgram> getEntrantEducationProgramByProgramAndEntrantId(Guid programId, Guid entrantId);
         public Task<EntrantEducationProgram> getEntrantEducationProgramById(Guid programId);
         public Task TestSendMessage(string toEmail, string bodyText);
+        //тестовое
+        public Task<List<EducationLevelDTO>> getEducationLevelsFromDic();
+        public Task<List<EducationDocumentTypeModelDTO>> getDocTypesFromDic();
+        public Task<List<FacultyModel>> getFacultiesFromDic();
+        public Task<ProgramPagedListModel> getProgramsFromDic();
+        public Task<Guid?> getManagerFaculyId(string? token);
     }
 }

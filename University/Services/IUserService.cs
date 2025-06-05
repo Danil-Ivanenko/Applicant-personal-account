@@ -19,6 +19,7 @@ namespace University.Services
         public Task<ManagerProfileDTO> AdminCreateManager(AdminCreateManagerDTO create);
         public Task<ManagerProfileDTO> AdminChangeManager(Guid id, AdminChangeManagerDTO change);
         public Task DeleteManager(Guid id, string token);
+        public Task<TokenResponseDTO> RefreshToken(RefreshTokenDTO token);
 
     }
 }

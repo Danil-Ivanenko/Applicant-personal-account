@@ -1,0 +1,58 @@
+﻿@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@{
+    ViewData["Title"] = "ImportPanel";
+    var ApiImportBaseUrl = Configuration["ApiImportBaseUrl"];
+    var ApiAuthBaseUrl = Configuration["ApiAuthBaseUrl"];
+}
+<style>
+    .rows {
+        padding: 10px;
+    }
+
+</style>
+
+<div class="ImportPanel-container">
+
+    <div class="rows">
+        <div class="cols">
+            <h1>Импорт уровня образования</h1>
+            <p style="font-size: 25px;" id="levels-status"> Статус:  </p>
+            <button id="import-levels-button"> Импортировать</button>
+        </div>
+        <hr />
+    </div>
+
+    <div class="rows">
+        <div class="cols">
+            <h1>Импорт типов докуметов</h1>
+            <p style="font-size: 25px;" id="docs-status"> Статус:  </p>
+            <button id="import-docs-button"> Импортировать</button>
+        </div>
+        <hr />
+    </div>
+
+    <div class="rows">
+        <div class="cols">
+            <h1>Импорт факультетов</h1>
+            <p style="font-size: 25px;" id="faculties-status"> Статус:  </p>
+            <button id="import-faculties-button"> Импортировать</button>
+        </div>
+        <hr />
+    </div>
+
+    <div class="rows">
+        <div class="cols">
+            <h1>Импорт программ</h1>
+            <p style="font-size: 25px;" id="programs-status"> Статус:  </p>
+            <button id="import-programs-button"> Импортировать</button>
+        </div>
+        <hr />
+    </div>
+
+</div>
+<script>
+    const ApiImportBaseUrl = '@ApiImportBaseUrl';
+    const ApiAuthBaseUrl = '@ApiAuthBaseUrl';
+</script>
+<script src="~/js/ImportPanel.js" asp-append-version="true"></script>

@@ -14,6 +14,7 @@ using MyLib.Exceptions;
 using MyLib.Constants;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
+using MyLib;
 
 namespace University.Services.ServisesImplementations
 {
@@ -135,6 +136,49 @@ namespace University.Services.ServisesImplementations
                 RefreshToken = refreshToken.Token,
             };
         }
+        public async Task<TokenResponseDTO> RefreshToken(RefreshTokenDTO token)
+        {
+            var refreshToken = await _context.RefreshTokens
+            .FirstOrDefaultAsync(r => r.Token == token.RefreshToken);
+
+            if (refreshToken == null)
+                throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.REFRESH_TOKEN_IS_NOT_VALID);
+
+            var foundEntrant = await _context.Entrants.FirstOrDefaultAsync(e => e.Id == refreshToken.UserID);
+            var foundManager = await _context.Managers.FirstOrDefaultAsync(e => e.Id == refreshToken.UserID);
+            List<string> roles = new List<string>();
+            if (foundEntrant != null )
+            {
+                roles.Add("Entrant");
+            }
+            else if (foundManager != null)
+            {
+                roles.Add("Manager");
+                if (foundManager.IsMain == true)
+                {
+                    roles.Add("MainManager");
+                }
+                if (await _context.Admins.FirstOrDefaultAsync(m => m.Id == foundManager.Id) != null)
+                {
+                    roles.Add("Admin");
+                }
+            }
+
+
+
+            string accessToken = _tokenService.CreateAccessTokenById(refreshToken.UserID, roles);
+
+            refreshToken.Token = _tokenService.GenerateRefreshToken();
+
+
+            await _context.SaveChangesAsync();
+
+            return new TokenResponseDTO
+            {
+                AccessToken = accessToken,
+                RefreshToken = refreshToken.Token,
+            };
+        }
 
         public async Task Logout(string? token, ClaimsPrincipal user)
         {
@@ -153,6 +197,7 @@ namespace University.Services.ServisesImplementations
             _context.BlacklistTokens.Add(blacklistToken);
             await _context.SaveChangesAsync();
         }
+
         public async Task<EntrantProfileDTO> EditEntrantProfile(ClaimsPrincipal user, EntrantProfileChangeDTO changes, string token) // добавить доки 
         {
             var entrantId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
@@ -247,9 +292,9 @@ namespace University.Services.ServisesImplementations
                     query = query.Where(el => el.IsMain == false);
                 }
             }
-
+            var adminsId =  await _context.Admins.Select(el => el.Id).ToListAsync();
             List<ManagerProfileDB> managerProfiles = await query.ToListAsync();
-            List<ManagerProfileDTO> managerProfileDTOs = managerProfiles.Select(el => el.ToManagerProfileDTO()).ToList();
+            List<ManagerProfileDTO> managerProfileDTOs = managerProfiles.Where(el => !adminsId.Contains(el.Id)).OrderBy(el=> el.Name).Select(el => el.ToManagerProfileDTO()).ToList();
             return managerProfileDTOs;
 
         }
@@ -280,19 +325,10 @@ namespace University.Services.ServisesImplementations
         {
             var manager = await _usefulAuthService.getManagerProfile(id);
             if (change.Name != null) { manager.Name = change.Name; }
-            if (change.Email != null) { await _usefulAuthService.CheckEmailIfUsed(change.Email); manager.Email = change.Email; }
+            if (change.Email != null && manager.Email != change.Email) { await _usefulAuthService.CheckEmailIfUsed(change.Email); manager.Email = change.Email; }
             if (change.Password != null) { manager.Password = _hasherService.HashPassword(change.Password); }
             if (change.IsMain != null) { manager.IsMain = (bool)change.IsMain; }
-            if (change.FacultyId != null)
-            {
-                await _usefulAuthService.CheckFacultyId((Guid)change.FacultyId);
-                manager.FacultyId = change.FacultyId;
-            }
-            else
-            {
-                manager.FacultyId = change.FacultyId;
-            }
-
+            
             await _context.SaveChangesAsync();
             return manager.ToManagerProfileDTO();
         }

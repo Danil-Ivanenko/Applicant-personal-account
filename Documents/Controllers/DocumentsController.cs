@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using MyLib.DTO;
 using MyLib.enums;
 using System.Security.Claims;
-
+using MyLib.Extensions;
 namespace Documents.Controllers;
 
 [ApiController]
@@ -75,14 +75,14 @@ public class DocumentsController : ControllerBase
     [Authorize(Roles = "Manager,MainManager,Admin")] 
     public async Task<IActionResult> EntrantChangePassport(PassportChangeDTO changes, [FromRoute] Guid id)
     {
-        return Ok(await _documentsService.ManagerChangePassport(changes, id));
+        return Ok(await _documentsService.ManagerChangePassport(changes, id,User, HttpContext.getToken()));
     }
 
     [HttpPut("manager-change-education-doc/{id}")]
     [Authorize(Roles = "Manager,MainManager,Admin")]
     public async Task<IActionResult> ManagerChangeEducationDoc(ChangeEducationDocument changes, [FromRoute] Guid id)
     {
-        return Ok(await _documentsService.ManagerChangeEducationDoc(changes, id));
+        return Ok(await _documentsService.ManagerChangeEducationDoc(changes, id, User, HttpContext.getToken()));
     }
 
     [HttpPost("entrant-add-file")]

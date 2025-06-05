@@ -142,6 +142,45 @@ public class GeneralController : ControllerBase
     {
         return Ok(await _generalService.getEntranceRequests(user,educationProgramId,facultyIds,entranceStatus,hasNoManager,iAmManager,page,pageSize));
     }
+    [HttpGet("get-faculties")]
+    public async Task<IActionResult> getFaculties()
+    {
+        return Ok(await _generalService.getFaculties());
+    }
+
+    [HttpGet("get-import-statuses")]
+    public async Task<IActionResult> getImportStatuses()
+    {
+        return Ok( await _generalService.getImportStatuses());
+    }
+
+    [HttpPost("add-education-levels")]
+    public async Task<IActionResult> addEdLevels()
+    {
+        await _generalService.postEducationLevels();
+        return Ok();
+    }
+
+    [HttpPost("add-doc-types")]
+    public async Task<IActionResult> addDocTypes()
+    {
+        await _generalService.postDocTypes();
+        return Ok();
+    }
+
+    [HttpPost("add-faculties")]
+    public async Task<IActionResult> addFaculties()
+    {
+        await _generalService.postFaculties();
+            
+        return Ok();
+    }
 
 
+    [HttpPost("add-programs")]
+    public async Task<IActionResult> addPrograms()
+    {
+        await _generalService.postPrograms();
+        return Ok();
+    }
 }

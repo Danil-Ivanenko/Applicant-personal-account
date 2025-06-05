@@ -139,7 +139,7 @@ namespace Auth.Services.ServisesImplementations
             }
             catch
             {
-                throw new CredentialsException(ErrorTitles.SERVER_ERROR, ErrorTitles.SERVER_ERROR);
+                throw;
             }
         }
 
@@ -167,7 +167,7 @@ namespace Auth.Services.ServisesImplementations
             }
             catch
             {
-                throw new CredentialsException(ErrorTitles.SERVER_ERROR, ErrorTitles.SERVER_ERROR);
+                throw ;
             }
         }
 
@@ -186,7 +186,7 @@ namespace Auth.Services.ServisesImplementations
             }
             catch
             {
-                throw new CredentialsException(ErrorTitles.SERVER_ERROR, ErrorTitles.SERVER_ERROR);
+                throw ;
             }
         }
 

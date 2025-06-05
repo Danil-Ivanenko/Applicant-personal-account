@@ -8,10 +8,14 @@ using MyLib.enums;
 using MyLib.Exceptions;
 using MyLib.UniversalUsefulService;
 using RabbitMQ.Client;
+using System.ComponentModel;
 using System.Net.Mail;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+using MyLib.Extensions;
+using System.Xml.Linq;
+using System.Linq.Expressions;
 
 namespace General.Services.ServisesImplementations
 {
@@ -192,14 +196,16 @@ namespace General.Services.ServisesImplementations
             };
 
         }
-        public async Task<EntrantEducationProgram> managerTakeEntrance(Guid programId, ClaimsPrincipal user) //? проверка на одинкаковые факлубтеты и Главного менеджера.
+        public async Task<EntrantEducationProgram> managerTakeEntrance(Guid programId, ClaimsPrincipal user, string token) //? проверка на одинкаковые факлубтеты и Главного менеджера.
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var entrantProgram = await _usefulGeneralService.getEntrantEducationProgramById(programId);
-            //var manager = await _usefulGeneralService.get
+            if (!user.IsInRole("MainManager") && !user.IsInRole("Admin"))
+            {
+                var managerFacultyId = await _usefulGeneralService.getManagerFaculyId(token);
+                if (entrantProgram.Program.Faculty.Id != managerFacultyId) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_MANAGER_OF_THIS_FACULTY); }
+            }
             if (entrantProgram.managerId != null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.ENTRANCE_ALREADY_HAS_MANAGER); }
-
-            //if(entrantProgram.Program.Faculty.Id ==  )
             entrantProgram.managerId = new Guid(userId);
             await _context.SaveChangesAsync();
             return entrantProgram;
@@ -314,6 +320,225 @@ namespace General.Services.ServisesImplementations
                 }
             };
 
+        }
+
+
+
+
+        public async Task postEducationLevels()
+        {
+            var importData = await _context.importData.FirstOrDefaultAsync(e => e.importType == ImportType.EdLevels);
+            if (importData == null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_CREDENTIALS); }
+            importData.status = ImportStatus.Started;
+            await _context.SaveChangesAsync();
+
+            var levels = await _usefulGeneralService.getEducationLevelsFromDic();
+
+            foreach(var level in levels)
+            {
+                var alreadyExistLevel = await _context.EducationLevelModels.FirstOrDefaultAsync(el => el.Id == level.id);
+                if (alreadyExistLevel == null )
+                {
+                    EducationLevelModel levelModel = new EducationLevelModel
+                    {
+                        Id = level.id,
+                        Name = level.name
+                    };
+                    _context.EducationLevelModels.Add(levelModel);
+                }
+                else
+                {
+                    alreadyExistLevel.Name = level.name;
+                }
+            }
+
+            importData.status = ImportStatus.Finished;
+            await _context.SaveChangesAsync();
+
+        }
+        
+        public async Task postDocTypes()
+        {
+            var importdata = await _context.importData.FirstOrDefaultAsync(el => el.importType == ImportType.DocTypes);
+            if (importdata == null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_CREDENTIALS); }
+            importdata.status = ImportStatus.Started;
+
+            await _context.SaveChangesAsync();
+
+            var docTypes = await _usefulGeneralService.getDocTypesFromDic();
+
+
+            foreach (var docType in docTypes)
+            {
+
+                var alreadyExistDocType = await _context.EducationDocumentTypeModels
+                .Include(el => el.EducationLevel)
+                .Include(el => el.NextEducationLevels)
+                .FirstOrDefaultAsync(el => el.Id == docType.Id);
+                List<EducationLevelModel> nextLevels = new List<EducationLevelModel>();
+                foreach (var nextLevel in docType.NextEducationLevels)
+                {
+                    var nextEducationLevel = await gedEdLevelByIdAndName(nextLevel.Id, nextLevel.Name, importdata);
+                    nextLevels.Add(nextEducationLevel);
+                }
+                var EducationLevel = await gedEdLevelByIdAndName(docType.EducationLevel.Id, docType.EducationLevel.Name, importdata);
+                if (alreadyExistDocType == null)
+                {
+
+                    EducationDocumentTypeModel typeModel = new EducationDocumentTypeModel
+                    {
+                        Id = docType.Id,
+                        CreateTime = docType.CreateTime.ToUniversalTime(),
+                        Name = docType.Name,
+                        EducationLevel =  EducationLevel,
+                        NextEducationLevels = nextLevels
+                    };
+
+
+                    _context.EducationDocumentTypeModels.Add(typeModel);
+                }
+                else
+                {
+                    alreadyExistDocType.CreateTime = docType.CreateTime.ToUniversalTime();
+                    alreadyExistDocType.Name = docType.Name;
+                    alreadyExistDocType.EducationLevel = EducationLevel;
+                    alreadyExistDocType.NextEducationLevels = nextLevels;
+                }
+
+            }
+            importdata.status = ImportStatus.Finished;
+
+
+            await _context.SaveChangesAsync();
+
+
+            
+
+        }
+        public async Task<List<FacultyModel>> getFaculties()
+        {
+            var faculties = await _context.Faculties.ToListAsync();
+            return faculties;
+        }
+        public async Task postFaculties()
+        {
+            var importdata = await _context.importData.FirstOrDefaultAsync(el => el.importType == ImportType.Faculties);
+            if (importdata == null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_CREDENTIALS); }
+            importdata.status = ImportStatus.Started;
+
+            await _context.SaveChangesAsync();
+
+            var faculties = await _usefulGeneralService.getFacultiesFromDic();
+            
+            
+            foreach(var faculty in faculties)
+            {
+                    
+                var alreadyExistFaculty = await _context.Faculties.FirstOrDefaultAsync(el => el.Id == faculty.Id);
+                if (alreadyExistFaculty == null)
+                {
+                    faculty.CreateTime = faculty.CreateTime.ToUniversalTime();
+                    _context.Faculties.Add(faculty);
+                }
+                else
+                {
+                    alreadyExistFaculty.Name = faculty.Name;
+                    alreadyExistFaculty.CreateTime = faculty.CreateTime.ToUniversalTime(); 
+                }
+
+            }
+            importdata.status = ImportStatus.Finished;
+
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task postPrograms()
+        {
+            var importData = await _context.importData.FirstOrDefaultAsync(e => e.importType == ImportType.Programs);
+            if (importData == null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_CREDENTIALS); }
+            importData.status = ImportStatus.Started;
+            await _context.SaveChangesAsync();
+
+            var programs = await _usefulGeneralService.getProgramsFromDic();
+            
+            foreach (var program in programs.Programs)
+            {
+                var alreadyExistProgram = await _context
+                    .EducationProgramModels
+                    .Include(el => el.Faculty)
+                    .Include(el => el.EducationLevel)
+                    .FirstOrDefaultAsync(el => el.Id == program.Id);
+                var faculty = await getFacultyByIdAndName(program.Faculty.Id, program.Faculty.Name, importData);
+                var edLevel = await gedEdLevelByIdAndName(program.EducationLevel.Id, program.EducationLevel.Name, importData);
+
+                if (alreadyExistProgram == null)
+                {
+                    EducationProgramModel programModel = new EducationProgramModel
+                    { 
+                        Id = program.Id,
+                        CreateTime = program.CreateTime.ToUniversalTime(),
+                        Name = program.Name,
+                        Code = program.Code,
+                        Language = program.Language,
+                        EducationForm = program.EducationForm,
+                        Faculty = faculty,
+                        EducationLevel = edLevel
+                    };
+                    _context.EducationProgramModels.Add(programModel);
+                }
+                else
+                {
+                    alreadyExistProgram.CreateTime = program.CreateTime.ToUniversalTime();
+                    alreadyExistProgram.Name = program.Name;
+                    alreadyExistProgram.Code = program.Code;
+                    alreadyExistProgram.Language = program.Language;
+                    alreadyExistProgram.EducationForm = program.EducationForm;
+                    alreadyExistProgram.Faculty = faculty;
+                    alreadyExistProgram.EducationLevel = edLevel;
+                }
+            }
+
+            importData.status = ImportStatus.Finished;
+            await _context.SaveChangesAsync();
+
+        }
+        public async Task<ImportStatusDTO>  getImportStatuses()
+        {
+            var statuses = await _context.importData.ToListAsync();
+            var importStatusDTO = new ImportStatusDTO
+            {
+                edLevelStatus = statuses.FirstOrDefault(i => i.importType == ImportType.EdLevels)?.status ?? ImportStatus.NotHappen,
+                facultiesStatus = statuses.FirstOrDefault(i => i.importType == ImportType.Faculties)?.status ?? ImportStatus.NotHappen,
+                docTypesStatus = statuses.FirstOrDefault(i => i.importType == ImportType.DocTypes)?.status ?? ImportStatus.NotHappen,
+                programsStatus = statuses.FirstOrDefault(i => i.importType == ImportType.Programs)?.status ?? ImportStatus.NotHappen
+            };
+
+            return importStatusDTO;
+
+        }
+
+        private async Task<EducationLevelModel> gedEdLevelByIdAndName(int id, string names, ImportData importData)
+        {
+            var EducationLevel = await _context.EducationLevelModels.FirstOrDefaultAsync(el => el.Id == id && el.Name == names);
+            if(EducationLevel != null)
+            {
+                return EducationLevel;
+            }
+            importData.status = ImportStatus.Failed;
+            await _context.SaveChangesAsync();
+            throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.IMPORT_ED_LEVELS_FIRST); 
+        }
+        private async Task<FacultyModel> getFacultyByIdAndName(Guid id, string name, ImportData importData)
+        {
+            var faculty = await _context.Faculties.FirstOrDefaultAsync(el => el.Id == id && el.Name == name);
+            if (faculty != null )
+            {
+                return faculty;
+            }
+            importData.status = ImportStatus.Failed;
+            await _context.SaveChangesAsync();
+            throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.IMPORT_FACULTIES_FIRST);
         }
     }
 }

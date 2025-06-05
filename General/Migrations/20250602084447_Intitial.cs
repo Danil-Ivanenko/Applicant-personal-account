@@ -1,13 +1,14 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
+
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
 namespace General.Migrations
 {
     /// <inheritdoc />
-    public partial class Initial : Migration
+    public partial class Intitial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -16,8 +17,7 @@ namespace General.Migrations
                 name: "EducationLevelModels",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Id = table.Column<int>(type: "integer", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table =>
@@ -36,6 +36,19 @@ namespace General.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Faculties", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ImportStatuses",
+                columns: table => new
+                {
+                    importType = table.Column<int>(type: "integer", nullable: false),
+                    status = table.Column<int>(type: "integer", nullable: false),
+                    progres = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ImportStatuses", x => x.importType);
                 });
 
             migrationBuilder.CreateTable(
@@ -134,6 +147,17 @@ namespace General.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.InsertData(
+                table: "ImportStatuses",
+                columns: new[] { "importType", "progres", "status" },
+                values: new object[,]
+                {
+                    { 0, 0, 0 },
+                    { 1, 0, 0 },
+                    { 2, 0, 0 },
+                    { 3, 0, 0 }
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_EducationDocumentTypeModelEducationLevelModel_NextEducation~",
                 table: "EducationDocumentTypeModelEducationLevelModel",
@@ -168,6 +192,9 @@ namespace General.Migrations
 
             migrationBuilder.DropTable(
                 name: "EntrantPrograms");
+
+            migrationBuilder.DropTable(
+                name: "ImportStatuses");
 
             migrationBuilder.DropTable(
                 name: "EducationDocumentTypeModels");

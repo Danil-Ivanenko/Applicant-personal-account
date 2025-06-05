@@ -30,7 +30,7 @@ namespace University.Controllers
         {
             return Ok(await _userService.RegisterEntrant(user));
         }
-        
+
         //[HttpPost("logout")]
         //[Authorize]
         //public async Task<IActionResult> Logout()
@@ -39,7 +39,15 @@ namespace University.Controllers
 
         //    return Ok();
         //}
-        
+
+
+        [HttpPost("refresh-token")]
+        public async Task<IActionResult> refreshToken(RefreshTokenDTO token)
+        {
+            return Ok(await _userService.RefreshToken(token));
+        }
+
+
         [HttpPut("entrant-change-profile")]
         [Authorize(Roles = "Entrant")]
 

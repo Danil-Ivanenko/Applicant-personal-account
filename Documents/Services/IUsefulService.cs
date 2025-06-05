@@ -20,6 +20,6 @@ namespace Documents.Services
         public bool IsValidImageHeader(IFormFile file);
         public bool StartsWith(byte[] buffer, byte[] header);
         public string GetContentTypeFromFileName(string fileName);
-
+        public Task CheckManagerStudentPair(Guid id, string? token);
     }
 }
