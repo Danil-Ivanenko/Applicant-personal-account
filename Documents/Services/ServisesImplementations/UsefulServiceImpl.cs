@@ -13,10 +13,12 @@ namespace Documents.Services.ServisesImplementations
     {
         private readonly DataContext _context;
         private readonly HttpClient _httpClient;
-        public UsefulServiceImpl(DataContext context, HttpClient httpClient)
+        private readonly IConfiguration _configuration;
+        public UsefulServiceImpl(DataContext context, HttpClient httpClient, IConfiguration configuration)
         {
             _context = context;
             _httpClient = httpClient;
+            _configuration = configuration;
         }
 
         public async Task<bool> CheckPassportIfExisted(Guid userId)
@@ -41,7 +43,7 @@ namespace Documents.Services.ServisesImplementations
         public async Task validEdDocType(Guid id)
         {
             using (var request = new HttpRequestMessage(HttpMethod.Get,
-            $"https://localhost:7035/General/check-EdDocType/{id}"))
+            _configuration["ApiGeneralBaseUrl"] + $"General/check-EdDocType/{id}"))
             {
 
                 //request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -171,7 +173,7 @@ namespace Documents.Services.ServisesImplementations
             try
             {
                 using (var request = new HttpRequestMessage(HttpMethod.Get,
-                $"https://localhost:7035/General/check-manager-entrant-pair/{id}"))
+                _configuration["ApiGeneralBaseUrl"] + $"General/check-manager-entrant-pair/{id}"))
                 {
                     request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
                     var response = await _httpClient.SendAsync(request);

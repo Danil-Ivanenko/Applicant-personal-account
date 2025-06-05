@@ -103,7 +103,7 @@ public class GeneralController : ControllerBase
     [Authorize(Roles = "Manager,MainManager,Admin")]
     public async Task<IActionResult> ManagerTakeEntrance([FromRoute] Guid id, ClaimsPrincipal user)
     {
-        return Ok(await _generalService.managerTakeEntrance(id, user));
+        return Ok(await _generalService.managerTakeEntrance(id, user, HttpContext.getToken()));
     }
 
     [HttpGet("manager-get-entant-programs/{id}")]

@@ -18,11 +18,13 @@ namespace General.Services.ServisesImplementations
     {
         private readonly DataContext _context;
         private readonly HttpClient _httpClient;
+        private readonly IConfiguration _configuration;
 
-        public UsefulGeneralServiceImpl(DataContext context, HttpClient httpClient)
+        public UsefulGeneralServiceImpl(DataContext context, HttpClient httpClient, IConfiguration configuration)
         {
             _context = context;
             _httpClient = httpClient;
+            _configuration = configuration;
         }
 
         public async Task<EducationDocumentTypeModel> getEdDocTypeById(Guid id)
@@ -98,7 +100,7 @@ namespace General.Services.ServisesImplementations
             //try
             //{
                 using (var request = new HttpRequestMessage(HttpMethod.Get,
-                         "https://localhost:7039/Documents/entrant-get-education-doc"))
+                         _configuration["ApiDocumentsBaseUrl"] + "Documents/entrant-get-education-doc"))
                 {
 
                     request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -126,7 +128,7 @@ namespace General.Services.ServisesImplementations
         {
 
             using (var request = new HttpRequestMessage(HttpMethod.Get,
-                     "https://localhost:7169/user/my-manager-profile"))
+                    _configuration["ApiAuthBaseUrl"] + "user/my-manager-profile"))
             {
 
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -173,10 +175,10 @@ namespace General.Services.ServisesImplementations
         {
    
             using (var request = new HttpRequestMessage(HttpMethod.Get,
-                     "https://1c-mockup.kreosoft.space/api/dictionary/education_levels"))
+                    _configuration["ApiDictionaryBaseUrl"] + "dictionary/education_levels"))
             {
-
-                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "c3R1ZGVudDpueTZnUW55bjRlY2JCclA5bDFGeg==");
+                
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", _configuration["DictionaryPassword"]);
 
                 var response = await _httpClient.SendAsync(request);
 
@@ -199,10 +201,10 @@ namespace General.Services.ServisesImplementations
         {
 
             using (var request = new HttpRequestMessage(HttpMethod.Get,
-                     "https://1c-mockup.kreosoft.space/api/dictionary/document_types"))
+                      _configuration["ApiDictionaryBaseUrl"] + "dictionary/document_types"))
             {
 
-                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "c3R1ZGVudDpueTZnUW55bjRlY2JCclA5bDFGeg==");
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", _configuration["DictionaryPassword"]);
 
                 var response = await _httpClient.SendAsync(request);
 
@@ -224,10 +226,10 @@ namespace General.Services.ServisesImplementations
         {
 
             using (var request = new HttpRequestMessage(HttpMethod.Get,
-                     "https://1c-mockup.kreosoft.space/api/dictionary/faculties"))
+                      _configuration["ApiDictionaryBaseUrl"] + "dictionary/faculties"))
             {
 
-                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "c3R1ZGVudDpueTZnUW55bjRlY2JCclA5bDFGeg==");
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", _configuration["DictionaryPassword"]);
 
                 var response = await _httpClient.SendAsync(request);
 
@@ -250,10 +252,10 @@ namespace General.Services.ServisesImplementations
         {
 
             using (var request = new HttpRequestMessage(HttpMethod.Get,
-                     "https://1c-mockup.kreosoft.space/api/dictionary/programs?page=1&size=1000000000"))
+                     _configuration["ApiDictionaryBaseUrl"] + "dictionary/programs?page=1&size=1000000000"))
             {
 
-                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "c3R1ZGVudDpueTZnUW55bjRlY2JCclA5bDFGeg==");
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", _configuration["DictionaryPassword"]);
 
                 var response = await _httpClient.SendAsync(request);
 

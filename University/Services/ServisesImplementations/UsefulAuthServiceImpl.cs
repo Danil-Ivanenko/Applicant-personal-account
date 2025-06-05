@@ -17,13 +17,14 @@ namespace Auth.Services.ServisesImplementations
     public class UsefulAuthServiceImpl : IUsefulAuthService
     {
         private readonly DataContext _context;
-
+        private readonly IConfiguration _configuration;
         private readonly HttpClient _httpClient;
 
-        public UsefulAuthServiceImpl(DataContext context, HttpClient httpClient)
+        public UsefulAuthServiceImpl(DataContext context, HttpClient httpClient, IConfiguration configuration)
         {
             _context = context;
             _httpClient = httpClient;
+            _configuration = configuration;
         }
         public async Task CheckEmailIfUsed(string email)
         {
@@ -39,8 +40,8 @@ namespace Auth.Services.ServisesImplementations
             try
             {
                 using (var request = new HttpRequestMessage(HttpMethod.Get,
-                        userId == null ? "https://localhost:7039/Documents/entrant-get-education-doc"
-                        : $"https://localhost:7039/Documents/manager-get-education-doc/{userId}"))
+                        userId == null ? _configuration["ApiDocumentsBaseUrl"] + "Documents/entrant-get-education-doc"
+                        : _configuration["ApiDocumentsBaseUrl"] + $"Documents/manager-get-education-doc/{userId}"))
                 {
 
                     request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -89,8 +90,8 @@ namespace Auth.Services.ServisesImplementations
             try
             {
                 using (var request = new HttpRequestMessage(HttpMethod.Get,
-                userId == null ? "https://localhost:7039/Documents/entrant-get-passport"
-                : $"https://localhost:7039/Documents/manager-get-passport-doc/{userId}"))
+                userId == null ? _configuration["ApiDocumentsBaseUrl"] + "Documents/entrant-get-passport"
+                : _configuration["ApiDocumentsBaseUrl"] + $"Documents/manager-get-passport-doc/{userId}"))
                 {
 
                     request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -120,7 +121,7 @@ namespace Auth.Services.ServisesImplementations
             try
             {
                 using (var request = new HttpRequestMessage(HttpMethod.Get,
-                $"https://localhost:7035/General/check-faculty/{id}"))
+                 _configuration["ApiGeneralBaseUrl"] + $"General/check-faculty/{id}"))
                 {
 
 
@@ -149,7 +150,7 @@ namespace Auth.Services.ServisesImplementations
             try
             {
                 using (var request = new HttpRequestMessage(HttpMethod.Get,
-                $"https://localhost:7035/General/check-manager-entrant-pair/{id}"))
+                _configuration["ApiGeneralBaseUrl"] + $"General/check-manager-entrant-pair/{id}"))
                 {
                     request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
                     var response = await _httpClient.SendAsync(request);
@@ -176,7 +177,7 @@ namespace Auth.Services.ServisesImplementations
             try
             {
                 using (var request = new HttpRequestMessage(HttpMethod.Get,
-                $"https://localhost:7035/General/delete-manager-mentoin/{id}"))
+                _configuration["ApiGeneralBaseUrl"] + $"General/delete-manager-mentoin/{id}"))
                 {
                     request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
