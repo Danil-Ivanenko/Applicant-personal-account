@@ -28,7 +28,7 @@ saveNewManagerButton.addEventListener('click', async () => {
     const newManagerIsMain = document.getElementById("newManagerIsMainInput");
     const newManagerFaculetInput = document.getElementById("newManagerFaculetInput");
     const newManagerPassword = document.getElementById("newManagerPassword");
-    console.log(newManagerFaculetInput.value)
+
     const response = await fetch(ApiAuthBaseUrl + 'user/admin-create-manager', {
         method: 'POST',
         headers: {
@@ -40,7 +40,7 @@ saveNewManagerButton.addEventListener('click', async () => {
             email: newManagerEmail.value,
             password: newManagerPassword.value,
             isMain: newManagerIsMain.value == "true" ? true : false,
-            facultyId: newManagerFaculetInput.value == 'null' ? null : newManagerPassword.value
+            facultyId: newManagerFaculetInput.value == 'null' ? null : newManagerFaculetInput.value
 
         })
     })
