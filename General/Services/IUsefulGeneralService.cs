@@ -14,12 +14,13 @@ namespace General.Services
         public Task<Guid?> getEdDocId(string? token);
         public Task<EntrantEducationProgram> getEntrantEducationProgramByProgramAndEntrantId(Guid programId, Guid entrantId);
         public Task<EntrantEducationProgram> getEntrantEducationProgramById(Guid programId);
-        public Task TestSendMessage(string toEmail, string bodyText);
-        //тестовое
+        public Task SendMessage(string toEmail, string bodyText);
+        public  Task<string> GetEntrantName(Guid id, string? token);
         public Task<List<EducationLevelDTO>> getEducationLevelsFromDic();
         public Task<List<EducationDocumentTypeModelDTO>> getDocTypesFromDic();
         public Task<List<FacultyModel>> getFacultiesFromDic();
         public Task<ProgramPagedListModel> getProgramsFromDic();
         public Task<Guid?> getManagerFaculyId(string? token);
+        public Task<ManagerProfileDTO> getManagerById(Guid id, string? token);
     }
 }

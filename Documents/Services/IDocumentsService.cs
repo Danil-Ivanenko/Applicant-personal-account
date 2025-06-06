@@ -24,5 +24,8 @@ namespace Documents.Services
         public  Task EntrantDeleteFile(ScanType scanType, ClaimsPrincipal user);
         public  Task<(byte[]? Content, string ContentType, string FileName)> EntrantGetFile(ScanType scanType, ClaimsPrincipal user);
         public Task<(byte[]? Content, string ContentType, string FileName)> GetFile(Guid fileId);
+        public Task<Guid> ManagerAddFile(IFormFile uploadedFile, Guid entrantId, ScanType scanType, ClaimsPrincipal user, string token);
+        public  Task ManagerDeleteFile(ScanType scanType, Guid entrantId, ClaimsPrincipal user, string token);
+
     }
 }

@@ -99,6 +99,7 @@ namespace General.Services.ServisesImplementations
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var changingProgram = await _usefulGeneralService.getEntrantEducationProgramByProgramAndEntrantId(id, new Guid(userId));
+            if (changingProgram.EntranceStatus == EntranceStatus.Closed) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_CANT_CHANGE_CLOSED_PROGRAM); }
             var entrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(new Guid(userId));
             if( newPriority < 1 || entrantPrograms.Count() < newPriority)
             {
@@ -114,6 +115,28 @@ namespace General.Services.ServisesImplementations
             var newEntrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(new Guid(userId));
             return newEntrantPrograms;
         }
+        public async Task<List<EntrantEducationProgram>> ManagerChangeProgramPriority(Guid id, int newPriority, ClaimsPrincipal user)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var changingProgram = await _usefulGeneralService.getEntrantEducationProgramById(id);
+            if (changingProgram.managerId != new Guid(userId) && !user.IsInRole("MainManager") && !user.IsInRole("Admin")) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_THE_MANAGER_OF_THIS_ENTRANCE); }
+            var entrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(changingProgram.entrantId);
+            if (newPriority < 1 || entrantPrograms.Count() < newPriority)
+            {
+                throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.WRONG_PRIORITY);
+            }
+            var programWithNewPriorityForSwap = entrantPrograms.FirstOrDefault(el => el.priority == newPriority);
+            if (programWithNewPriorityForSwap == null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.WRONG_PRIORITY); }
+
+            programWithNewPriorityForSwap.priority = changingProgram.priority;
+            changingProgram.priority = newPriority;
+            await _context.SaveChangesAsync();
+
+            var newEntrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(changingProgram.entrantId);
+            return newEntrantPrograms;
+        }
+
+
 
         public async Task<List<EntrantEducationProgram>> entrantDeleteProgram(Guid id, ClaimsPrincipal user)
         {
@@ -130,6 +153,22 @@ namespace General.Services.ServisesImplementations
             
             return entrantProgramsWithoutDeletingProgram;
         }
+        public async Task<List<EntrantEducationProgram>> ManagerDeleteProgram(Guid id, ClaimsPrincipal user)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var deletingProgram = await _usefulGeneralService.getEntrantEducationProgramById(id);
+            if (deletingProgram.managerId != new Guid(userId) && !user.IsInRole("MainManager") && !user.IsInRole("Admin")) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_THE_MANAGER_OF_THIS_ENTRANCE); }
+            var entrantPrograms = await _usefulGeneralService.getEntrantEducationPrograms(deletingProgram.entrantId);
+            var entrantProgramsWithoutDeletingProgram = entrantPrograms.Where(el => el.Id != id).OrderBy(el => el.priority).ToList();
+            for (int i = 0; i < entrantProgramsWithoutDeletingProgram.Count(); i++)
+            {
+                entrantProgramsWithoutDeletingProgram[i].priority = i + 1;
+            }
+            _context.EntrantPrograms.Remove(deletingProgram);
+            await _context.SaveChangesAsync();
+
+            return entrantProgramsWithoutDeletingProgram;
+        }
 
 
         public async Task<EducationDocumentTypeModel> getEdDocType(Guid id)
@@ -141,6 +180,11 @@ namespace General.Services.ServisesImplementations
         {
             var edDocType = await _usefulGeneralService.checkEdDocIfExist(id);
             return edDocType;
+        }
+        public async Task<List<EducationDocumentTypeModel>> getDocTypes()
+        {
+            var docs = await _context.EducationDocumentTypeModels.Include(el => el.EducationLevel).ToListAsync();
+            return docs; 
         }
 
         public async Task<bool> checkFaculty(Guid id)
@@ -192,11 +236,11 @@ namespace General.Services.ServisesImplementations
             };
 
         }
-        public async Task<EntrantEducationProgram> managerTakeEntrance(Guid programId, ClaimsPrincipal user, string token) //? проверка на одинкаковые факлубтеты и Главного менеджера.
+        public async Task<EntrantEducationProgram> managerTakeEntrance(Guid programId, ClaimsPrincipal user, string token) 
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var entrantProgram = await _usefulGeneralService.getEntrantEducationProgramById(programId);
-            if (!user.IsInRole("MainManager") && !user.IsInRole("Admin"))
+            if (!user.IsInRole("MainManager"))
             {
                 var managerFacultyId = await _usefulGeneralService.getManagerFaculyId(token);
                 if (entrantProgram.Program.Faculty.Id != managerFacultyId) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_MANAGER_OF_THIS_FACULTY); }
@@ -206,13 +250,14 @@ namespace General.Services.ServisesImplementations
             await _context.SaveChangesAsync();
             return entrantProgram;
         }
-        public async Task<EntrantEducationProgram> managerChangeEntranceStatus(Guid programId, EntranceStatus newEntranceStatus, ClaimsPrincipal user)
+        public async Task<EntrantEducationProgram> managerChangeEntranceStatus(Guid programId, EntranceStatus newEntranceStatus, ClaimsPrincipal user, string token)
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             var entrantProgram = await _usefulGeneralService.getEntrantEducationProgramById(programId);
-            if (entrantProgram.managerId != new Guid(userId)) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_THE_MANAGER_OF_THIS_ENTRANCE); }
+            if (entrantProgram.managerId != new Guid(userId) && !user.IsInRole("MainManager") && !user.IsInRole("Admin") ) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_THE_MANAGER_OF_THIS_ENTRANCE); }
             entrantProgram.EntranceStatus = newEntranceStatus;
             await _context.SaveChangesAsync();
+            await _usefulGeneralService.SendMessage( await _usefulGeneralService.GetEntrantName(entrantProgram.entrantId, token), "У вас изменили приоритет");
             return entrantProgram;
         }
 
@@ -247,7 +292,7 @@ namespace General.Services.ServisesImplementations
         }
         public async Task TestSendMessage()
         {
-            await _usefulGeneralService.TestSendMessage("danilddanil222@gmail.com", "NewTEST");
+            await _usefulGeneralService.SendMessage("danilddanil222@gmail.com", "NewTEST");
         }
 
         public async  Task<List<EntrantEducationProgram>> getEntrantPrograms(Guid entrantId)
@@ -255,7 +300,15 @@ namespace General.Services.ServisesImplementations
             var programs = await _usefulGeneralService.getEntrantEducationPrograms(entrantId);
             return programs;
         }
- 
+
+        public async Task<List<EntrantEducationProgram>> entrantGetHisPrograms(ClaimsPrincipal user)
+        {
+            var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
+            var programs = await _usefulGeneralService.getEntrantEducationPrograms(new Guid(userId));
+            return programs;
+        }
+
+
 
         public async Task<EntrancePagedListModel> getEntranceRequests(ClaimsPrincipal user, Guid? educationProgramId, List<Guid>? facultyIds, EntranceStatus? entranceStatus, bool? hasNoManager, bool? iAmManager, int page,
         int pageSize)
@@ -319,7 +372,22 @@ namespace General.Services.ServisesImplementations
         }
 
 
+        public async Task<EntrantEducationProgram> mainManagerAppointToEntrance(Guid managerId, Guid programId, string token)
+        {
+            var entrantProgram = await _usefulGeneralService.getEntrantEducationProgramById(programId);
+            var manager = await _usefulGeneralService.getManagerById(managerId, token);
+            if (!manager.IsMain)
+            {
+                if (entrantProgram.Program.Faculty.Id != manager.FacultyId) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.YOU_ARE_NOT_MANAGER_OF_THIS_FACULTY); }
+            }
 
+            if (entrantProgram.managerId != null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.ENTRANCE_ALREADY_HAS_MANAGER); }
+            entrantProgram.managerId = managerId;
+            await _context.SaveChangesAsync();
+            await _usefulGeneralService.SendMessage(await _usefulGeneralService.GetEntrantName(entrantProgram.entrantId, token), "Вам назначен менеджер");
+            await _usefulGeneralService.SendMessage(manager.Email, "Ваc назначили менеджером");
+            return entrantProgram;
+        }
 
         public async Task postEducationLevels()
         {

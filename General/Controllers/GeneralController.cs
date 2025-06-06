@@ -85,12 +85,26 @@ public class GeneralController : ControllerBase
     {
         return Ok(await _generalService.entrantChangeProgramPriority(id, newPriority, User));
     }
+    
+    [HttpPut("manager-change-program-priority/{id}")]
+    [Authorize(Roles = "Manager,MainManager,Admin")]
+    public async Task<IActionResult> ManagerChangeProgramPriority([FromRoute] Guid id, [FromQuery][Range(1, int.MaxValue)] int newPriority)
+    {
+        return Ok(await _generalService.ManagerChangeProgramPriority(id, newPriority, User));
+    }
 
     [HttpDelete("entrant-delete-program/{id}")]
     [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantDeleteProgramPriority([FromRoute] Guid id)
     {
         return Ok(await _generalService.entrantDeleteProgram(id, User));
+    }
+
+    [HttpDelete("manager-delete-program/{id}")]
+    [Authorize(Roles = "Manager,MainManager,Admin")]
+    public async Task<IActionResult> ManagerDeleteProgramPriority([FromRoute] Guid id)
+    {
+        return Ok(await _generalService.ManagerDeleteProgram(id, User));
     }
 
     [HttpPut("manager-take-entance/{id}")]
@@ -119,7 +133,7 @@ public class GeneralController : ControllerBase
     [Authorize(Roles = "Manager,MainManager,Admin")]
     public async Task<IActionResult> ChangeEntanceStatus([FromRoute] Guid id, EntranceStatus newEntranceStatus)
     {
-        return Ok(await _generalService.managerChangeEntranceStatus(id, newEntranceStatus, User));
+        return Ok(await _generalService.managerChangeEntranceStatus(id, newEntranceStatus, User, HttpContext.getToken()));
     }
 
     [HttpGet("manager-get-entrance-Requests")]
@@ -135,12 +149,33 @@ public class GeneralController : ControllerBase
     {
         return Ok(await _generalService.getEntranceRequests(User,educationProgramId,facultyIds,entranceStatus,hasNoManager,iAmManager,page,pageSize));
     }
+    [HttpPut("main-manager-appont-to-entance")]
+    [Authorize(Roles = "MainManager,Admin")]
+    public async Task<IActionResult> mainManagerAppointToEntrance([Required] Guid managerId, [Required] Guid programId)
+    {
+        return Ok(await _generalService.mainManagerAppointToEntrance(managerId, programId, HttpContext.getToken()));
+    }
+
     [HttpGet("get-faculties")]
     [Authorize]
     public async Task<IActionResult> getFaculties()
     {
         return Ok(await _generalService.getFaculties());
     }
+    [HttpGet("get-doc-types")]
+    [Authorize]
+    public async Task<IActionResult> getDocTypes()
+    {
+        return Ok(await _generalService.getDocTypes());
+    }
+
+    [HttpGet("entrant-get-his-program")]
+    [Authorize(Roles = "Entrant")]
+    public async Task<IActionResult> getMyPrograms()
+    {
+        return Ok(await _generalService.entrantGetHisPrograms(User));
+    }
+
 
     [HttpGet("get-import-statuses")]
     [Authorize(Roles = "Admin")]

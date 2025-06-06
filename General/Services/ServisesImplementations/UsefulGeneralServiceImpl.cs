@@ -148,8 +148,29 @@ namespace General.Services.ServisesImplementations
             }
 
         }
+        public async Task<ManagerProfileDTO> getManagerById(Guid id,string? token)
+        {
 
-        public async Task TestSendMessage(string toEmail, string bodyText)
+            using (var request = new HttpRequestMessage(HttpMethod.Get,
+                    _configuration["ApiAuthBaseUrl"] + "user/get-managers"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                List<ManagerProfileDTO>? data = JsonSerializer.Deserialize<List<ManagerProfileDTO>>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                ManagerProfileDTO manager = data.FirstOrDefault(m => m.Id == id);
+                if (manager == null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.KEY_NOT_FOUND); }
+                return manager;
+            }
+
+        }
+        public async Task SendMessage(string toEmail, string bodyText)
         {
             var factory = new ConnectionFactory { HostName = "localhost" };
             using var connection = await factory.CreateConnectionAsync();
@@ -169,6 +190,29 @@ namespace General.Services.ServisesImplementations
 
 
             await channel.BasicPublishAsync(exchange: string.Empty, routingKey: "EmailSender", body: body);
+        }
+
+        public async Task<string> GetEntrantName(Guid id, string? token)
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Get,
+                    _configuration["ApiAuthBaseUrl"] + $"user/manager-get-entrant-profile/{id}"))
+            {
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                var response = await _httpClient.SendAsync(request);
+
+                string responseBody = await response.Content.ReadAsStringAsync();
+                EntrantProfileDTO? data = JsonSerializer.Deserialize<EntrantProfileDTO>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                if (data == null)
+                {
+                    throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorTitles.CREDENTIALS);
+                }
+                return data.Email;
+            }
         }
 
         public async Task<List<EducationLevelDTO>> getEducationLevelsFromDic()

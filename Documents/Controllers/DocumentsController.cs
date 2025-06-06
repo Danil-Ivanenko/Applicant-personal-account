@@ -100,6 +100,24 @@ public class DocumentsController : ControllerBase
         return Ok();
     }
 
+    [HttpPost("manager-add-file/{id}")]
+    [Authorize(Roles = "Manager,MainManager,Admin")]
+    public async Task<IActionResult> ManagerAddFile(IFormFile uploadedFile, [FromRoute] Guid id, [Required] ScanType scanType)
+    {
+        return Ok(await _documentsService.ManagerAddFile(uploadedFile,id, scanType, User, HttpContext.getToken()));
+    }
+
+    [HttpDelete("manager-delete-file{id}")]
+    [Authorize(Roles = "Manager,MainManager,Admin")]
+    public async Task<IActionResult> ManagerDeleteFile([Required] ScanType scanType, [FromRoute] Guid id)
+    {
+        await _documentsService.ManagerDeleteFile(scanType, id, User, HttpContext.getToken());
+        return Ok();
+    }
+
+
+
+
     [HttpGet("entrant-get-file")]
     [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantGetFile([Required] ScanType scanType, [Required] returnedFile returnedFile)

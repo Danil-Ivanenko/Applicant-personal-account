@@ -178,6 +178,44 @@ namespace Documents.Services.ServisesImplementations
             await _context.SaveChangesAsync();
             return (file.Id);
         }
+
+        public async Task<Guid> ManagerAddFile(IFormFile uploadedFile,Guid entrantId, ScanType scanType, ClaimsPrincipal user, string token)
+        {
+            if (!user.IsInRole("MainManager") && !user.IsInRole("Admin"))
+            { await _usefulService.CheckManagerStudentPair(entrantId, token); }
+
+            if (!Directory.Exists("/Files"))
+            { Directory.CreateDirectory("/Files"); }
+            if (!_usefulService.IsValidImageHeader(uploadedFile))
+            {
+                throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_FILE_TYPE);
+            }
+            Guid fileId = Guid.NewGuid();
+            string fileName = fileId.ToString() + uploadedFile.FileName;
+
+            string path = "/Files/" + fileName;
+
+            using (var fileStream = new FileStream(path, FileMode.Create))
+            {
+                await uploadedFile.CopyToAsync(fileStream);
+            }
+            FileDB file = new FileDB { Name = fileName, Path = path, Id = fileId };
+            _context.Files.Add(file);
+            if (scanType == ScanType.Passport)
+            {
+                var passport = await _usefulService.GetPassportByUserId(entrantId);
+                if (passport.FileId != null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.FILE_ALREADY_EXIST); }
+                passport.FileId = file.Id;
+            }
+            else if (scanType == ScanType.EducationDocument)
+            {
+                var educationDoc = await _usefulService.GetEducationDocByUserId(entrantId);
+                if (educationDoc.FileId != null) { throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.FILE_ALREADY_EXIST); }
+                educationDoc.FileId = file.Id;
+            }
+            await _context.SaveChangesAsync();
+            return (file.Id);
+        }
         public async Task EntrantDeleteFile( ScanType scanType, ClaimsPrincipal user)
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
@@ -197,6 +235,27 @@ namespace Documents.Services.ServisesImplementations
 
             await _context.SaveChangesAsync();
         }
+        public async Task ManagerDeleteFile(ScanType scanType, Guid entrantId, ClaimsPrincipal user, string token)
+        {
+            if (!user.IsInRole("MainManager") && !user.IsInRole("Admin"))
+            { await _usefulService.CheckManagerStudentPair(entrantId, token); }
+
+            if (scanType == ScanType.Passport)
+            {
+                var passport = await _usefulService.GetPassportByUserId(entrantId);
+                await _usefulService.DeleteFile(passport.FileId);
+                passport.FileId = null;
+            }
+            else if (scanType == ScanType.EducationDocument)
+            {
+                var educationDoc = await _usefulService.GetEducationDocByUserId(entrantId);
+                await _usefulService.DeleteFile(educationDoc.FileId);
+                educationDoc.FileId = null;
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
 
         public async Task<(byte[]? Content, string ContentType, string FileName)> EntrantGetFile(ScanType scanType, ClaimsPrincipal user)
         {

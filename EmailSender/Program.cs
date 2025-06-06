@@ -29,7 +29,7 @@ consumer.ReceivedAsync += async (model, ea) =>
     var jsonString = Encoding.UTF8.GetString(body);
 
     var emailMessage = JsonSerializer.Deserialize<MessageRabbitMQ>(jsonString);
-    //Console.WriteLine($" [x] Received {emailMessage.to} {emailMessage.body}");
+    Console.WriteLine($" [x] Received {emailMessage.to} {emailMessage.body}");
     try
     {
         await sendMessage(emailMessage.to, emailMessage.body, ea.DeliveryTag); 
