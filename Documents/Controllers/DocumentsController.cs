@@ -5,6 +5,7 @@ using MyLib.DTO;
 using MyLib.enums;
 using System.Security.Claims;
 using MyLib.Extensions;
+using System.ComponentModel.DataAnnotations;
 namespace Documents.Controllers;
 
 [ApiController]
@@ -42,13 +43,13 @@ public class DocumentsController : ControllerBase
     [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantCreateEducationDoc(CreateEducationDocument doc)
     {
-        return Ok(await _documentsService.EntrantCreateEducationDoc(doc, User));
+        return Ok(await _documentsService.EntrantCreateEducationDoc(doc, User, HttpContext.getToken()));
     }
     [HttpPut("entrant-change-education-doc")]
     [Authorize(Roles = "Entrant")]
     public async Task<IActionResult> EntrantChangeEducationDoc(ChangeEducationDocument changes)
     {
-        return Ok(await _documentsService.EntrantChangeEducationDoc(changes, User));
+        return Ok(await _documentsService.EntrantChangeEducationDoc(changes, User, HttpContext.getToken()));
     }
     [HttpGet("entrant-get-education-doc")]
     [Authorize(Roles = "Entrant")]
@@ -87,13 +88,13 @@ public class DocumentsController : ControllerBase
 
     [HttpPost("entrant-add-file")]
     [Authorize(Roles = "Entrant")]
-    public async Task<IActionResult> EntrantAddFile(IFormFile uploadedFile, ScanType scanType)
+    public async Task<IActionResult> EntrantAddFile(IFormFile uploadedFile,[Required] ScanType scanType)
     {
         return Ok(await _documentsService.EntrantAddFile(uploadedFile, scanType, User));
     }
     [HttpDelete("entrant-delete-file")]
     [Authorize(Roles = "Entrant")]
-    public async Task<IActionResult> EntrantDeleteFile(ScanType scanType)
+    public async Task<IActionResult> EntrantDeleteFile([Required] ScanType scanType)
     {
         await _documentsService.EntrantDeleteFile(scanType, User);
         return Ok();
@@ -101,31 +102,31 @@ public class DocumentsController : ControllerBase
 
     [HttpGet("entrant-get-file")]
     [Authorize(Roles = "Entrant")]
-    public async Task<IActionResult> EntrantGetFile(ScanType scanType, returnedFile returnedFile)
+    public async Task<IActionResult> EntrantGetFile([Required] ScanType scanType, [Required] returnedFile returnedFile)
     {
         var (content, contentType, fileName) = await _documentsService.EntrantGetFile(scanType, User);
         if (returnedFile == returnedFile.download)
         {
-            return Ok(File(content, contentType, fileName));
+            return (File(content, contentType, fileName));
         }
         else
         {
-            return Ok(File(content, contentType));
+            return (File(content, contentType));
         }
     }
 
     [HttpGet("manager-get-file/{id}")]
     [Authorize(Roles = "Manager,MainManager,Admin")]
-    public async Task<IActionResult> GetFile(Guid id, returnedFile returnedFile)
+    public async Task<IActionResult> GetFile([Required] Guid id, [Required] returnedFile returnedFile)
     {
         var (content, contentType, fileName) = await _documentsService.GetFile(id);
         if (returnedFile == returnedFile.download)
         {
-            return Ok(File(content, contentType, fileName) );
+            return (File(content, contentType, fileName) );
         }
         else
         {
-            return Ok(File(content, contentType));
+            return (File(content, contentType));
         }
 
     }

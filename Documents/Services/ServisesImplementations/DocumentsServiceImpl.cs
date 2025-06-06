@@ -73,14 +73,14 @@ namespace Documents.Services.ServisesImplementations
             return (passport);
         }
 
-        public async Task<EducationDocumentDBShort> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user) 
+        public async Task<EducationDocumentDBShort> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user, string token) 
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             if (await _usefulService.CheckEducationDocIfExisted(new Guid(userId)) == true)
             {
                 throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.EDUCATION_DOCUMENT_ALREADY_EXIST);
             }
-            await _usefulService.validEdDocType(doc.EducationDocumentId);
+            await _usefulService.validEdDocType(doc.EducationDocumentId, token);
             EducationDocumentDBShort newDoc = new EducationDocumentDBShort
             {
                 UserId = new Guid(userId),
@@ -90,13 +90,13 @@ namespace Documents.Services.ServisesImplementations
             await _context.SaveChangesAsync();
             return (newDoc);
         }
-        public async Task<EducationDocumentDBShort> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user)
+        public async Task<EducationDocumentDBShort> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user, string token)
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
 
             var educationDoc = await _usefulService.GetEducationDocByUserId(new Guid(userId));
 
-            await _usefulService.validEdDocType(changes.EducationDocumentId);
+            await _usefulService.validEdDocType(changes.EducationDocumentId, token);
             educationDoc.EducationDocumentTypeModelId = changes.EducationDocumentId;
             await _context.SaveChangesAsync();
 
@@ -135,7 +135,7 @@ namespace Documents.Services.ServisesImplementations
             { await _usefulService.CheckManagerStudentPair(entrantId, token); }
 
             var educationDoc = await _usefulService.GetEducationDocByUserId(entrantId);
-            await _usefulService.validEdDocType(changes.EducationDocumentId);
+            await _usefulService.validEdDocType(changes.EducationDocumentId, token);
             educationDoc.EducationDocumentTypeModelId = changes.EducationDocumentId;
             await _context.SaveChangesAsync();
             return (educationDoc);
@@ -153,7 +153,7 @@ namespace Documents.Services.ServisesImplementations
                 throw new CredentialsException(ErrorTitles.CREDENTIALS, ErrorMessages.INVALID_FILE_TYPE);
             }
             Guid fileId = Guid.NewGuid();
-            string fileName = uploadedFile.FileName + fileId.ToString();
+            string fileName = fileId.ToString() +uploadedFile.FileName ;
 
             string path = "/Files/" + fileName;
 
@@ -194,8 +194,8 @@ namespace Documents.Services.ServisesImplementations
                 await _usefulService.DeleteFile(educationDoc.FileId);
                 educationDoc.FileId = null;
             }
-            
 
+            await _context.SaveChangesAsync();
         }
 
         public async Task<(byte[]? Content, string ContentType, string FileName)> EntrantGetFile(ScanType scanType, ClaimsPrincipal user)

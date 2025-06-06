@@ -11,7 +11,7 @@ namespace Auth.Services
         public Task<Guid?> getEdDocId(Guid? userId, string? token);
         public Task<EntrantDB> getEntrantById(Guid id);
         public Task<ManagerProfileDB> getManagerProfile(Guid id);
-        public Task CheckFacultyId(Guid id);
+        public Task CheckFacultyId(Guid id, string? token);
         public Task DeleteManagerMentions(Guid id, string? token);
         public Task CheckManagerStudentPair(Guid id, string? token);
     }

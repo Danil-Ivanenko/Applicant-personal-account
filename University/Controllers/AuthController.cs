@@ -108,7 +108,7 @@ namespace University.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateManagers(AdminCreateManagerDTO create)
         {
-            return Ok(await _userService.AdminCreateManager(create));
+            return Ok(await _userService.AdminCreateManager(create, HttpContext.getToken()));
         }
 
         [HttpPut("admin-change-manager/{id}")]

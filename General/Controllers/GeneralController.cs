@@ -17,19 +17,19 @@ public class GeneralController : ControllerBase
     {
         _generalService = generalService;
     }
-
+    [Authorize]
     [HttpGet("getEdDocType/{id}")]
     public async Task<IActionResult> getEdDocType([FromRoute] Guid id)
     {
         return Ok(await _generalService.getEdDocType(id));
     }
-
+    [Authorize]
     [HttpGet("check-EdDocType/{id}")]
     public async Task<IActionResult> checkEdDocType([FromRoute] Guid id)
     {
         return Ok(await _generalService.checkEdDocType(id));
     }
-
+    [Authorize]
     [HttpGet("check-faculty/{id}")]
     public async Task<IActionResult> checkFaculty([FromRoute] Guid id)
     {
@@ -51,12 +51,6 @@ public class GeneralController : ControllerBase
         return Ok(await _generalService.addProgram(id,User, HttpContext.getToken()));
     }
 
-    [HttpPost("entrant-add-doc-types")]//? тестовая
-    public async Task<IActionResult> AddProgram(EducationDocumentTypeModel add)
-    {
-        await _generalService.AddDocTypes(add);
-        return Ok();
-    }
 
     [HttpPost("test-rabbitMq")]//? тестовая
     public async Task<IActionResult> testrabbitMq()
@@ -73,37 +67,37 @@ public class GeneralController : ControllerBase
         return Ok();
     }
     [HttpGet("get-programs")]
-
+    [Authorize]
     public async Task<IActionResult> getPrograms([FromQuery] Guid? facultyId,
                 [FromQuery]  int? educationLevelId,
                 [FromQuery] string? educationForm,
                 [FromQuery] string? language,
                 [FromQuery] string? code,
-                [FromQuery] [Range(1, int.MaxValue)] int page,
-                [FromQuery][Range(1, int.MaxValue)] int pageSize)
+                [FromQuery] [Range(1, int.MaxValue)] int page=1,
+                [FromQuery][Range(1, int.MaxValue)] int pageSize=10)
     {
         return Ok(await _generalService.getPrograms(facultyId, educationLevelId, educationForm,language, code, page, pageSize));
     }
 
     [HttpPut("entrant-change-program-priority/{id}")]
     [Authorize(Roles = "Entrant")]
-    public async Task<IActionResult> EntrantChangeProgramPriority([FromRoute] Guid id, [FromQuery][Range(1, int.MaxValue)] int newPriority, ClaimsPrincipal user)
+    public async Task<IActionResult> EntrantChangeProgramPriority([FromRoute] Guid id, [FromQuery][Range(1, int.MaxValue)] int newPriority)
     {
-        return Ok(await _generalService.entrantChangeProgramPriority(id, newPriority, user));
+        return Ok(await _generalService.entrantChangeProgramPriority(id, newPriority, User));
     }
 
     [HttpDelete("entrant-delete-program/{id}")]
     [Authorize(Roles = "Entrant")]
-    public async Task<IActionResult> EntrantChangeProgramPriority([FromRoute] Guid id, ClaimsPrincipal user)
+    public async Task<IActionResult> EntrantDeleteProgramPriority([FromRoute] Guid id)
     {
-        return Ok(await _generalService.entrantDeleteProgram(id, user));
+        return Ok(await _generalService.entrantDeleteProgram(id, User));
     }
 
     [HttpPut("manager-take-entance/{id}")]
     [Authorize(Roles = "Manager,MainManager,Admin")]
-    public async Task<IActionResult> ManagerTakeEntrance([FromRoute] Guid id, ClaimsPrincipal user)
+    public async Task<IActionResult> ManagerTakeEntrance([FromRoute] Guid id)
     {
-        return Ok(await _generalService.managerTakeEntrance(id, user, HttpContext.getToken()));
+        return Ok(await _generalService.managerTakeEntrance(id, User, HttpContext.getToken()));
     }
 
     [HttpGet("manager-get-entant-programs/{id}")]
@@ -115,46 +109,48 @@ public class GeneralController : ControllerBase
 
     [HttpDelete("manager-reject-entrance/{id}")]
     [Authorize(Roles = "Manager,MainManager,Admin")]
-    public async Task<IActionResult> RejectEntrance([FromRoute] Guid id, ClaimsPrincipal user)
+    public async Task<IActionResult> RejectEntrance([FromRoute] Guid id)
     {
-        await _generalService.managerRejectEntrance(id, user);
+        await _generalService.managerRejectEntrance(id, User);
         return Ok();
     }
-
+    
     [HttpPut("manager-change-entrance-status/{id}")]
     [Authorize(Roles = "Manager,MainManager,Admin")]
-    public async Task<IActionResult> ChangeEntanceStatus([FromRoute] Guid id, EntranceStatus newEntranceStatus, ClaimsPrincipal user)
+    public async Task<IActionResult> ChangeEntanceStatus([FromRoute] Guid id, EntranceStatus newEntranceStatus)
     {
-        return Ok(await _generalService.managerChangeEntranceStatus(id, newEntranceStatus, user));
+        return Ok(await _generalService.managerChangeEntranceStatus(id, newEntranceStatus, User));
     }
 
-    [HttpGet("manager-get-entance-Requests")]
+    [HttpGet("manager-get-entrance-Requests")]
     [Authorize(Roles = "Manager,MainManager,Admin")]
     public async Task<IActionResult> GetRequests(
-            ClaimsPrincipal user,
             [FromQuery] Guid? educationProgramId,
             [FromQuery] List<Guid>? facultyIds,
             [FromQuery] EntranceStatus? entranceStatus,
             [FromQuery] bool? hasNoManager,
             [FromQuery] bool? iAmManager,
-            [FromQuery][Range(1, int.MaxValue)] int page,
-            [FromQuery][Range(1, int.MaxValue)] int pageSize)
+            [FromQuery][Range(1, int.MaxValue)] int page =1,
+            [FromQuery][Range(1, int.MaxValue)] int pageSize=10)
     {
-        return Ok(await _generalService.getEntranceRequests(user,educationProgramId,facultyIds,entranceStatus,hasNoManager,iAmManager,page,pageSize));
+        return Ok(await _generalService.getEntranceRequests(User,educationProgramId,facultyIds,entranceStatus,hasNoManager,iAmManager,page,pageSize));
     }
     [HttpGet("get-faculties")]
+    [Authorize]
     public async Task<IActionResult> getFaculties()
     {
         return Ok(await _generalService.getFaculties());
     }
 
     [HttpGet("get-import-statuses")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> getImportStatuses()
     {
         return Ok( await _generalService.getImportStatuses());
     }
 
     [HttpPost("add-education-levels")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> addEdLevels()
     {
         await _generalService.postEducationLevels();
@@ -162,6 +158,7 @@ public class GeneralController : ControllerBase
     }
 
     [HttpPost("add-doc-types")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> addDocTypes()
     {
         await _generalService.postDocTypes();
@@ -169,6 +166,7 @@ public class GeneralController : ControllerBase
     }
 
     [HttpPost("add-faculties")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> addFaculties()
     {
         await _generalService.postFaculties();
@@ -178,6 +176,7 @@ public class GeneralController : ControllerBase
 
 
     [HttpPost("add-programs")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> addPrograms()
     {
         await _generalService.postPrograms();

@@ -13,8 +13,8 @@ namespace Documents.Services
         public Task<PassportDB> EntrantCreatePassport(CreatePassportDTO passport, ClaimsPrincipal user);
         public Task<PassportDB> EntrantChangePassport(PassportChangeDTO changes, ClaimsPrincipal user);
         public Task<PassportDB> EntrantGetHisPassport(ClaimsPrincipal user);
-        public Task<EducationDocumentDBShort> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user);
-        public Task<EducationDocumentDBShort> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user);
+        public Task<EducationDocumentDBShort> EntrantCreateEducationDoc(CreateEducationDocument doc, ClaimsPrincipal user, string token);
+        public Task<EducationDocumentDBShort> EntrantChangeEducationDoc(ChangeEducationDocument changes, ClaimsPrincipal user, string token);
         public Task<EducationDocumentDBShort> EntrantGetHisEducationDoc(ClaimsPrincipal user);
         public  Task<EducationDocumentDBShort> ManagerGetEducationDocument(Guid userId);
         public Task<PassportDB> ManagerGetPassport(Guid userId);

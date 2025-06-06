@@ -16,7 +16,7 @@ namespace University.Services
         public Task<EntrantProfileDTO> ManagerChangeEnrantProfile(ClaimsPrincipal user,Guid userId, EntrantProfileChangeByManagerDTO changes,string token);
         public Task<EntrantProfileDTO> ManagerGetEntrantProfile(Guid userId, string token);
         public Task<List<ManagerProfileDTO>> GetManagers(bool? onlyMainManagers);
-        public Task<ManagerProfileDTO> AdminCreateManager(AdminCreateManagerDTO create);
+        public Task<ManagerProfileDTO> AdminCreateManager(AdminCreateManagerDTO create, string token);
         public Task<ManagerProfileDTO> AdminChangeManager(Guid id, AdminChangeManagerDTO change);
         public Task DeleteManager(Guid id, string token);
         public Task<TokenResponseDTO> RefreshToken(RefreshTokenDTO token);

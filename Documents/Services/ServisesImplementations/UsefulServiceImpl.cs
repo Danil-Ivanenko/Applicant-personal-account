@@ -40,13 +40,13 @@ namespace Documents.Services.ServisesImplementations
             return false;
         }
 
-        public async Task validEdDocType(Guid id)
+        public async Task validEdDocType(Guid id, string? token)
         {
             using (var request = new HttpRequestMessage(HttpMethod.Get,
             _configuration["ApiGeneralBaseUrl"] + $"General/check-EdDocType/{id}"))
             {
 
-                //request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
                 var response = await _httpClient.SendAsync(request);
 

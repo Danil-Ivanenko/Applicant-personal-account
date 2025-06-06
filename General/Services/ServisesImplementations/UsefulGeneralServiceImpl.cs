@@ -116,7 +116,7 @@ namespace General.Services.ServisesImplementations
                     {
                         return null;
                     }
-                    return data.UserId;
+                    return data.EducationDocumentTypeModelId;
                 }
             //}
             //catch (HttpRequestException ex)

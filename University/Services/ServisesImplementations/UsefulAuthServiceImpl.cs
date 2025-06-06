@@ -116,14 +116,14 @@ namespace Auth.Services.ServisesImplementations
             }
         }
 
-        public async Task CheckFacultyId(Guid id)
+        public async Task CheckFacultyId(Guid id, string? token)
         {
             try
             {
                 using (var request = new HttpRequestMessage(HttpMethod.Get,
                  _configuration["ApiGeneralBaseUrl"] + $"General/check-faculty/{id}"))
                 {
-
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
                     var response = await _httpClient.SendAsync(request);
 

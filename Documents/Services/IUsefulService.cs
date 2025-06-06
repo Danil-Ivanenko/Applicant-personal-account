@@ -11,7 +11,7 @@ namespace Documents.Services
         //public string GetUserIdFromClaimsPrincipal(ClaimsPrincipal user);
         public Task<bool> CheckPassportIfExisted(Guid userId);
         public Task<bool> CheckEducationDocIfExisted(Guid userId);
-        public Task validEdDocType(Guid id);
+        public Task validEdDocType(Guid id, string? token   );
         public Task<PassportDB> GetPassportByUserId(Guid userId);
         public Task<EducationDocumentDBShort> GetEducationDocByUserId(Guid userId);
         //public Task<EducationDocumentTypeModel> GetEducationDocType(Guid id);

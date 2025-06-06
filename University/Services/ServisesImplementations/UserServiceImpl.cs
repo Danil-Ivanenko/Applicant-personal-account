@@ -299,7 +299,7 @@ namespace University.Services.ServisesImplementations
 
         }
 
-        public async Task<ManagerProfileDTO> AdminCreateManager( AdminCreateManagerDTO create)
+        public async Task<ManagerProfileDTO> AdminCreateManager( AdminCreateManagerDTO create, string token)
         {
             await _usefulAuthService.CheckEmailIfUsed(create.Email);
             ManagerProfileDB newManager = new ManagerProfileDB
@@ -312,7 +312,7 @@ namespace University.Services.ServisesImplementations
             };
             if(create.FacultyId != null)
             {
-                await _usefulAuthService.CheckFacultyId((Guid)create.FacultyId);
+                await _usefulAuthService.CheckFacultyId((Guid)create.FacultyId, token);
                 newManager.FacultyId = create.FacultyId;
             }
             await _context.Managers.AddAsync(newManager);

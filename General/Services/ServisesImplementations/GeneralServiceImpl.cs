@@ -131,11 +131,7 @@ namespace General.Services.ServisesImplementations
             return entrantProgramsWithoutDeletingProgram;
         }
 
-        public async Task AddDocTypes(EducationDocumentTypeModel add)
-        {
-            _context.EducationDocumentTypeModels.Add(add);
-            await _context.SaveChangesAsync();
-        }
+
         public async Task<EducationDocumentTypeModel> getEdDocType(Guid id)
         {
             var edDocType = await _usefulGeneralService.getEdDocTypeById(id);
@@ -261,38 +257,38 @@ namespace General.Services.ServisesImplementations
         }
  
 
-        public async Task<EntrancePagedListModel> getEntranceRequests(ClaimsPrincipal user, Guid? educationProgramId, List<Guid>? facultyIds , EntranceStatus? entranceStatus, bool? hasNoManager, bool? iAmManager, int page,
+        public async Task<EntrancePagedListModel> getEntranceRequests(ClaimsPrincipal user, Guid? educationProgramId, List<Guid>? facultyIds, EntranceStatus? entranceStatus, bool? hasNoManager, bool? iAmManager, int page,
         int pageSize)
         {
             var userId = UniversalUsefulService.GetUserIdFromClaimsPrincipal(user);
             IQueryable<EntrantEducationProgram> query = _context.EntrantPrograms
             .Include(el => el.Program)
             .ThenInclude(e => e.Faculty);
-            if(educationProgramId != null)
+            if (educationProgramId != null)
             {
                 query = query.Where(el => el.Program.Id == educationProgramId);
             }
-            
-            if (facultyIds != null)
+
+            if (facultyIds?.Count()!= 0)
             {
-                query = query.Where(c => facultyIds.Contains(c.Program.Id));
+                query = query.Where(c => facultyIds.Contains(c.Program.Faculty.Id));
             }
-            if(entranceStatus != null)
+            if (entranceStatus != null)
             {
                 query = query.Where(c => c.EntranceStatus == entranceStatus);
             }
-            if(hasNoManager != null)
+            if (hasNoManager != null)
             {
-                if(hasNoManager == true)
+                if (hasNoManager == true)
                 {
                     query = query.Where(c => c.managerId == null);
                 }
                 else
                 {
                     query = query.Where(c => c.managerId != null);
-                }   
+                }
             }
-            if(iAmManager !=null)
+            if (iAmManager != null)
             {
                 if (iAmManager == true)
                 {
